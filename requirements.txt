@@ -1,0 +1,9 @@
+opencv-python
+numpy
+moviepy==1.0.3
+ffmpeg-python
+pydub
+pytest
+aiohttp
+openai==1.59.7
+librosa
