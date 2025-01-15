@@ -1,137 +1,87 @@
-from moviepy.editor import VideoFileClip, AudioFileClip, CompositeAudioClip
-from typing import List, Dict, Tuple
-import tempfile
+from moviepy.editor import VideoFileClip
+from pydub import AudioSegment
 import os
-from .audio_analysis import AudioAnalyzer
+import tempfile
 
 class AudioManager:
     def __init__(self):
-        self.audio_tracks: List[Dict] = []
-        self.sound_effects: List[Dict] = []
-        self.final_audio = None
-        self.final_audio_path = None
         self.temp_dir = tempfile.mkdtemp()
-        self.original_audio = None
-        self.analyzer = AudioAnalyzer()
+        self.original_audio_path = None
+        self.final_audio_path = None
+        self.video_clip = None
+        self.additional_audio = []  # List to store additional audio tracks
         
     def extract_audio_from_video(self, video_path: str):
-        """Extract audio from video and add it as a base track"""
-        video = VideoFileClip(video_path)
-        if video.audio is not None:
-            self.audio_tracks.append({
-                'audio': video.audio,
-                'start_time': 0,
-                'duration': video.duration
-            })
-        video.close()
+        """Extract audio from video and save to temp file"""
+        print(f"Extracting audio from: {video_path}")
+        self.video_clip = VideoFileClip(video_path)
+        
+        if self.video_clip.audio is not None:
+            self.original_audio_path = os.path.join(self.temp_dir, "original_audio.wav")
+            # Write directly to WAV file
+            self.video_clip.audio.write_audiofile(self.original_audio_path)
+            self.final_audio_path = self.original_audio_path
+            print(f"Saved original audio to: {self.original_audio_path}")
+            return True
+        else:
+            print("Warning: Video has no audio track")
+            return False
 
     def add_audio(self, audio_path: str, start_time: float = 0, duration: float = None):
-        """Add additional audio track"""
-        try:
-            audio = AudioFileClip(audio_path)
-            if duration and duration > 0:
-                audio = audio.subclip(0, min(duration, audio.duration))
-            self.audio_tracks.append({
-                'audio': audio,
-                'start_time': max(0, start_time),
-                'duration': duration if duration and duration > 0 else audio.duration
-            })
-        except Exception as e:
-            print(f"Warning: Failed to add audio {audio_path}: {e}")
-        
-    def add_sound_effect(self, sound_effect_path: str, timestamps: List[float]):
-        """Add a sound effect to be played at specific timestamps"""
-        self.sound_effects.append({
-            'path': sound_effect_path,
-            'timestamps': timestamps
+        """Add additional audio track to be mixed"""
+        if not os.path.exists(audio_path):
+            print(f"Audio file not found: {audio_path}")
+            return False
+            
+        self.additional_audio.append({
+            'path': audio_path,
+            'start_time': start_time,
+            'duration': duration
         })
-    
-    def mix_audio(self, video_duration: float, fps: float = None):
-        """Mix all audio tracks"""
-        if not self.audio_tracks:
-            return None
-
-        clips_to_mix = []
+        print(f"Added audio track: {audio_path} at {start_time}s")
         
-        for track in self.audio_tracks:
-            try:
-                clip = track['audio']
-                if clip is None:
-                    continue
-                    
-                start_time = track['start_time']
-                duration = track['duration']
+        # Mix immediately if we have original audio
+        if self.original_audio_path:
+            self._mix_audio()
+        return True
+
+    def _mix_audio(self):
+        """Mix all audio tracks using pydub"""
+        try:
+            # Load original audio
+            final_audio = AudioSegment.from_wav(self.original_audio_path)
+            
+            # Mix in additional tracks
+            for track in self.additional_audio:
+                audio_segment = AudioSegment.from_file(track['path'])
                 
-                if duration and duration > 0:
-                    clip = clip.subclip(0, duration)
-                    
-                clip = clip.set_start(start_time)
-                if fps:
-                    clip.fps = int(fps)  # Ensure fps is an integer
-                clips_to_mix.append(clip)
-            except Exception as e:
-                print(f"Warning: Failed to process audio track: {e}")
-                continue
-
-        if clips_to_mix:
-            try:
-                self.final_audio = CompositeAudioClip(clips_to_mix)
-                self.final_audio.fps = int(fps) if fps else 44100
-            except Exception as e:
-                print(f"Warning: Failed to create composite audio: {e}")
-                self.final_audio = None
-        else:
-            self.final_audio = None
-
-    def analyze_audio_file(self, audio_path: str, 
-                          threshold: float = 0.5, 
-                          min_distance: float = 0.5) -> List[Tuple[float, float]]:
-        """
-        Analyze audio file for significant changes/jumps
-        
-        Args:
-            audio_path: Path to audio file
-            threshold: Sensitivity of jump detection
-            min_distance: Minimum distance between jumps in seconds
+                # Apply duration limit if specified
+                if track['duration']:
+                    audio_segment = audio_segment[:int(track['duration'] * 1000)]
+                
+                # Convert start time to milliseconds
+                start_ms = int(track['start_time'] * 1000)
+                
+                # Overlay the audio at specified position
+                final_audio = final_audio.overlay(audio_segment, position=start_ms)
             
-        Returns:
-            List of (timestamp, magnitude) tuples where jumps were detected
-        """
-        self.analyzer.load_audio(audio_path)
-        return self.analyzer.detect_audio_jumps(
-            threshold=threshold,
-            min_distance=min_distance
-        )
-        
-    def get_audio_segments(self, audio_path: str, 
-                          threshold: float = 0.5,
-                          min_distance: float = 0.5,
-                          min_segment_length: float = 1.0) -> List[Tuple[float, float]]:
-        """
-        Get audio segments based on detected jumps
-        
-        Args:
-            audio_path: Path to audio file
-            threshold: Sensitivity of jump detection
-            min_distance: Minimum distance between jumps in seconds
-            min_segment_length: Minimum length of resulting segments in seconds
+            # Save final mixed audio
+            self.final_audio_path = os.path.join(self.temp_dir, "final_mixed_audio.wav")
+            final_audio.export(self.final_audio_path, format="wav")
+            print(f"Saved mixed audio to: {self.final_audio_path}")
             
-        Returns:
-            List of (start_time, end_time) tuples representing audio segments
-        """
-        self.analyzer.load_audio(audio_path)
-        jumps = self.analyzer.detect_audio_jumps(
-            threshold=threshold,
-            min_distance=min_distance
-        )
-        return self.analyzer.get_audio_segments(jumps, min_segment_length)
+        except Exception as e:
+            print(f"Error mixing audio: {e}")
+            self.final_audio_path = self.original_audio_path  # Fallback to original audio
 
-    def __del__(self):
-        # Clean up audio clips
-        for track in self.audio_tracks:
-            if track['audio'] is not None:
-                track['audio'].close()
-            
+    def cleanup(self):
+        """Cleanup resources"""
+        if self.video_clip:
+            self.video_clip.close()
+        
         if os.path.exists(self.temp_dir):
             import shutil
             shutil.rmtree(self.temp_dir)
+
+    def __del__(self):
+        self.cleanup()

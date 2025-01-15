@@ -68,10 +68,6 @@ class VideoProcessor:
                      preview: bool = False,
                      preview_fps: float = None) -> None:
         try:
-            # Extract original audio if audio_manager is provided
-            if audio_manager is not None and not preview:
-                audio_manager.extract_audio_from_video(self.input_path)
-
             # Process frames with OpenCV
             temp_video_path = None if preview else self.output_handler.get_temp_path('temp_video.mp4')
             fourcc = cv2.VideoWriter_fourcc(*'mp4v')
@@ -133,24 +129,17 @@ class VideoProcessor:
                 out.release()
                 self.cap.release()
 
-                # Mix audio if needed
+                # Get audio path if available
                 temp_audio_path = None
                 if audio_manager is not None:
-                    try:
-                        audio_manager.mix_audio(self.duration, self.fps)
-                        if audio_manager.final_audio is not None:
-                            temp_audio_path = os.path.join(self.temp_dir, 'temp_audio.wav')
-                            audio_manager.final_audio.write_audiofile(temp_audio_path, fps=int(self.fps))
-                    except Exception as e:
-                        print(f"Warning: Audio processing failed: {e}")
-                        temp_audio_path = None
+                    temp_audio_path = audio_manager.final_audio_path
 
-                # Create final output with proper audio path and fps
+                # Create final output
                 self.output_handler.create_final_output(
                     video_path=temp_video_path,
                     output_path=output_path,
                     audio_path=temp_audio_path,
-                    output_settings={**(output_settings or {}), 'fps': int(self.fps)}
+                    output_settings=output_settings
                 )
             else:
                 cv2.destroyAllWindows()

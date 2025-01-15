@@ -1,217 +1,162 @@
 import os
-import asyncio
-from core.video_processor import VideoProcessor
-from core.timeline import Timeline
-from core.effects.image_overlay import ImageOverlay
-from core.audio.audio_manager import AudioManager
-from core.effects.zoom_effect import ZoomEffect
-from core.effects.screen_shake_effect import ScreenShakeEffect
-from core.effects.upscale_effect import UpscaleEffect
-from core.footage.manager import FootageManager
-from core.footage.pexels import PexelsProvider
-from core.photos.manager import PhotoManager
-from core.photos.providers.pexels import PexelsPhotoProvider
-from core.photo_gen import GeneratorManager, DalleGenerator  # Updated import path
-from core.utils.download import download_asset
-import cv2
 import logging
+from core.video_processor import VideoProcessor
+from core.timeline import Timeline  # Import Timeline class from core module
+from core.audio.audio_manager import AudioManager
+from core.effects.video_clip_effect import VideoClipEffect
+from core.effects.photo_overlay_effect import PhotoOverlayEffect
+from core.effects.screen_shake_effect import ScreenShakeEffect
 
-PEXELS_API_KEY = "bxlmmXqonVXxXQnOkz0PFhquLSztmVZTbUDIIpo6rsfUO8jV9z6"  # Replace with your API key
-OPENAI_API_KEY = "<YOUR_OPENAI_API_KEY>"
-async def get_stock_footage(query: str):
-    # Initialize footage system
-    footage_manager = FootageManager()
-    
-    # Add Pexels provider (replace with your API key)
-    pexels_provider = PexelsProvider(api_key="bxlmmXyS3xXQnOkz0PFhquLSztmVZTbUDIIpo6rsfUO8jV9z6")
-    footage_manager.add_provider("pexels", pexels_provider)
-    
-    # Get a random video from top 3 results
-    video = await footage_manager.get_random_video(
-        query=query,
-        orientation="landscape",
-        size="large",
-        top_k=3
-    )
-    
-    if video:
-        return video.url
-    return None
-
-async def get_stock_photo(query: str):
-    # Initialize photo system
-    photo_manager = PhotoManager()
-    
-    # Add Pexels photo provider
-    pexels_provider = PexelsPhotoProvider(api_key=PEXELS_API_KEY)
-    photo_manager.add_provider("pexels", pexels_provider)
-    
-    # Get a random photo from top 3 results
-    photo = await photo_manager.get_random_photo(
-        query=query,
-        orientation="landscape",
-        size="large",
-        top_k=3
-    )
-    
-    if photo:
-        return photo.url
-    return None
-
-async def generate_ai_image(prompt: str):
-    # Initialize generator manager
-    gen_manager = GeneratorManager()
-    
-    # Add DALL-E generator
-    dalle_gen = DalleGenerator(api_key=OPENAI_API_KEY)
-    gen_manager.add_generator("dalle", dalle_gen)
-    
-    # Generate image
-    images = await gen_manager.generate(
-        prompt=prompt,
-        provider="dalle",
-        size="1024x1792",
-        quality="standard"
-    )
-    
-    if images:
-        return images[0].url
-    return None
-
-async def test_assets():
-    # Test video footage
-    video_url = await get_stock_footage("nature landscape")
-    print(f"Stock video URL: {video_url}")
-    if video_url:
-        video_path = await download_asset(video_url)
-        print(f"Downloaded video to: {video_path}")
-    
-    # Test photo
-    photo_url = await get_stock_photo("mountain landscape")
-    print(f"Stock photo URL: {photo_url}")
-    if photo_url:
-        photo_path = await download_asset(photo_url)
-        print(f"Downloaded photo to: {photo_path}")
-    
-    # Test AI image generation
-    ai_image_url = await generate_ai_image("a serene mountain lake with snow-capped peaks at sunset, photorealistic")
-    print(f"Generated AI image URL: {ai_image_url}")
-    if ai_image_url:
-        ai_image_path = await download_asset(ai_image_url)
-        print(f"Downloaded AI image to: {ai_image_path}")
-    
-    return video_path if video_url else None
-
-def main():
+def process_video_recipe(recipe_json, video_path, assets_dir):
     try:
-        # Test both video and photo functionality
-        # downloaded_video_path = asyncio.run(test_assets())
-        a=2
-        if a==1:
-            video_path = downloaded_video_path
-        else:
-            # Fallback to local video if stock footage fetch fails
-            script_dir = os.path.dirname(os.path.abspath(__file__))
-            project_root = os.path.dirname(script_dir)
-            assets_dir = os.path.join(project_root, "assets")
-            video_path = os.path.join(assets_dir, "sd.mp4")
-        
-        # Set up logging
-        logging.basicConfig(level=logging.INFO)
-        logger = logging.getLogger(__name__)
-
         # Initialize components
         video_proc = VideoProcessor(video_path)
         timeline = Timeline()
         timeline.set_fps(video_proc.fps)
         audio_manager = AudioManager()
 
-        # Analyze audio for jumps
-        # logger.info("Starting audio analysis...")
-        # jumps = audio_manager.analyze_audio_file(
-        #     video_path,
-        #     threshold=0.5,  # Adjust threshold to control sensitivity
-        #     min_distance=1.0  # Minimum 1 second between jumps
-        # )
-        
-        # logger.info(f"Found {len(jumps)} significant audio changes")
-        
-        # # Create zoom effects at each jump point
-        # layer = timeline.add_layer("Audio Jump Zooms")
-        
-        # for i, (jump_time, magnitude) in enumerate(jumps, 1):
-        #     # Normalize magnitude to use as zoom intensity (between 1.2 and 2.0)
-        #     zoom_intensity = 1.2 + min(0.8, magnitude)
-            
-        #     # Create zoom effect
-        #     zoom_effect = ZoomEffect(max_zoom=zoom_intensity)
-            
-        #     # Add effect starting at the jump time, lasting 1 second
-        #     timeline.add_effect(0, zoom_effect, 
-        #                       start_time=jump_time,
-        #                       duration=1.0,
-        #                       parameters={
-        #                           'max_zoom': zoom_intensity,
-        #                           'start_frame': int(jump_time * video_proc.fps),
-        #                           'end_frame': int((jump_time + 1.0) * video_proc.fps)
-        #                       })
-        #     logger.info(f"Adding zoom effect {i}/{len(jumps)} at {jump_time:.2f}s with intensity {zoom_intensity:.2f}")
+        # Create a mapping of layer names to indices for easier lookup
+        layer_map = {}
 
-        # layer = timeline.add_layer("Zoom Layer")
-        # #
-        # # # Create and add zoom effect
-        # #
-        # zoom_effect = ZoomEffect(max_zoom=1.5)
-        # timeline.add_effect(0, zoom_effect, start_time=2.0, duration=2.0, parameters={
-        #     'max_zoom': 1.5,
-        #     'start_frame': int(1.0 * 30),  # convert time to frames
-        #     'end_frame': int(3.0 * 30)  # convert time to frames
-        # })
-        #
-        # shake_effect = ScreenShakeEffect(intensity=10)
-        # timeline.add_effect(0, shake_effect, start_time=1.0, duration=0.5)
+        # Process layers
+        layers = recipe_json.get("layers", [{"name": "main_layer"}])
+        for i, layer_config in enumerate(layers):
+            layer = timeline.add_layer(layer_config["name"])
+            layer_map[layer_config["name"]] = i
+            # Set layer properties if specified
+            if "visible" in layer_config:
+                layer.visible = layer_config["visible"]
+            if "opacity" in layer_config:
+                layer.opacity = layer_config["opacity"]
 
-        # upscale_effect = UpscaleEffect()
-        # timeline.add_effect(0, upscale_effect, start_time=1.0, duration=5.0)
+        # Extract original audio if needed
+        if recipe_json.get("extract_original_audio", False):
+            audio_manager.extract_audio_from_video(video_path)
 
-        # Or with custom settings
-        # upscale_effect = UpscaleEffect(scale_factor=1.5)
-        # timeline.add_effect(0, upscale_effect, start_time=0.0, duration=3.0, parameters={
-        #     'interpolation': cv2.INTER_CUBIC
-        # })
-        # Add video effects
-        # layer = timeline.add_layer("m ain")
-        # image_effect = ImageOverlay("overlay.png", x=100, y=100)
-        # timeline.add_effect(0, image_effect, start_time=1.0, duration=2.0)  # Show overlay from 1s to 3s
-        #
-        # # Add additional audio tracks
-        # audio_manager.add_audio("background_music.mp3", start_time=0)
-        # audio_manager.add_audio(os.path.join(assets_dir, "w.wav"), start_time=2.5, duration=1.0)
-        #
-        # # Mix audio
-        # audio_manager.mix_audio(video_duration=video_proc.duration)  # Use duration in seconds
+        # Process audio additions if any
+        if "audio_effects" in recipe_json:
+            for audio in recipe_json["audio_effects"]:
+                audio_manager.add_audio(
+                    os.path.join(assets_dir, audio["file"]),
+                    start_time=audio["start_time"],
+                    duration=audio.get("duration", None)
+                )
+
+        # Process visual effects with layer support
+        if "visual_effects" in recipe_json:
+            for effect in recipe_json["visual_effects"]:
+                # Get layer index from name, default to first layer if not specified
+                layer_name = effect.get("layer", "main_layer")
+                layer_index = layer_map.get(layer_name, 0)
+
+                if effect["type"] == "video_clip":
+                    clip_effect = VideoClipEffect(
+                        video_path=os.path.join(assets_dir, effect["file"]),
+                        start_time=effect["start_time"],
+                        duration=effect["duration"]
+                    )
+                    timeline.add_effect(layer_index, clip_effect,
+                                        start_time=effect["start_time"],
+                                        duration=effect["duration"])
+
+                elif effect["type"] == "photo_overlay":
+                    photo_effect = PhotoOverlayEffect(
+                        image_path=os.path.join(assets_dir, effect["file"]),
+                        start_time=effect["start_time"],
+                        duration=effect["duration"]
+                    )
+                    parameters = {}
+                    if "opacity" in effect:
+                        parameters['opacity'] = effect["opacity"]
+                    timeline.add_effect(layer_index, photo_effect,
+                                        start_time=effect["start_time"],
+                                        duration=effect["duration"],
+                                        parameters=parameters)
+
+                elif effect["type"] == "screen_shake":
+                    shake_effect = ScreenShakeEffect(
+                        intensity=effect.get("intensity", 10)
+                    )
+                    timeline.add_effect(layer_index, shake_effect,
+                                        start_time=effect["start_time"],
+                                        duration=effect["duration"])
 
         # Output settings
         output_settings = {
             'codec': 'libx264',
             'audio_codec': 'aac',
             'bitrate': '10000k',
-            'crf': 17,  # Lower value = higher quality (17-28 is good range)
+            'crf': 17,
             'preset': 'slow',
             'audio_bitrate': '320k'
-        }   
-        
-        # Process video with AudioManager
+        }
+
+        # Process video
         video_proc.process_video(
-            output_path="final_output.mp4",
+            output_path=recipe_json.get("output_path", "final_output.mp4"),
             timeline=timeline,
-            audio_manager=audio_manager,  # Pass the AudioManager instance
+            audio_manager=audio_manager,
             output_settings=output_settings,
-            preview=False,
+            preview=False
         )
+
+        # Cleanup
+        audio_manager.cleanup()
+
     except Exception as e:
-        print(f"Unexpected error: {e}")
-        return
+        print(f"Error processing video recipe: {e}")
+        raise
+
+
+def main():
+    recipe = {
+        "layers": [
+            {
+                "name": "background",
+                "visible": True,
+                "opacity": 1.0
+            },
+            {
+                "name": "overlays",
+                "visible": True,
+                "opacity": 1
+            }
+        ],
+        "extract_original_audio": True,
+        "audio_effects": [
+            {
+                "file": "w.wav",
+                "start_time": 2.5,
+                "duration": 1.0
+            }
+        ],
+        "visual_effects": [
+            {
+                "type": "photo_overlay",
+                "file": "p.jpeg",
+                "start_time": 4.0,
+                "duration": 3.0,
+                "opacity": 1.0,
+                "layer": "overlays"
+            },
+            {
+                "type": "screen_shake",
+                "start_time": 4.0,
+                "duration": 3.0,
+                "intensity": 10,
+                "layer": "overlays"
+            }
+        ],
+        "output_path": "final_output.mp4"
+    }
+
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    project_root = os.path.dirname(script_dir)
+    assets_dir = os.path.join(project_root, "assets")
+    video_path = os.path.join(assets_dir, "sd.mp4")
+
+    process_video_recipe(recipe, video_path, assets_dir)
+
 
 if __name__ == "__main__":
     main()

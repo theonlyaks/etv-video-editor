@@ -5,26 +5,10 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="9c39c5ea-93f0-46cf-b3a7-cdf6bcadd838" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/etv-video-editor.iml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/inspectionProfiles/profiles_settings.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/modules.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/requirements.txt" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/setup.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/__init__.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/core/__init__.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/core/audio/audio_manager.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/core/effects/base_effect.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/core/effects/image_overlay.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/core/effects/screen_shake_effect.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/core/effects/zoom_effect.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/core/timeline.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/core/video_processor.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/example_usage.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/core/audio/audio_manager.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/core/audio/audio_manager.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/core/video_processor.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/core/video_processor.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/example_usage.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/example_usage.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -39,6 +23,11 @@
     </option>
   </component>
   <component name="Git.Settings">
+    <option name="RECENT_BRANCH_BY_REPOSITORY">
+      <map>
+        <entry key="$PROJECT_DIR$" value="main" />
+      </map>
+    </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
   <component name="ProjectColorInfo"><![CDATA[{
@@ -53,7 +42,7 @@
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
     "RunOnceActivity.ShowReadmeOnStart": "true",
-    "git-widget-placeholder": "master",
+    "git-widget-placeholder": "developer",
     "last_opened_file_path": "C:/Users/dream/PycharmProjects/etv-video-editor/src/core",
     "settings.editor.selected.configurable": "preferences.pluginManager"
   }
