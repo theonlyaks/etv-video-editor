@@ -71,7 +71,7 @@ class Timeline:
                     })
                     effect.parameters.update(effect_data['parameters'])
                     layer_frame = effect.apply(layer_frame, frame_number)
-                    print(effect_data['parameters'])
+                    # print(effect_data['parameters'])
 
             # Apply layer opacity
             result = cv2.addWeighted(result, 1 - layer.opacity, layer_frame, layer.opacity, 0)  # Added gamma=0 back

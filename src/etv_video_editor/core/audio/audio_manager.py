@@ -2,15 +2,35 @@ from moviepy.editor import VideoFileClip
 from pydub import AudioSegment
 import os
 import tempfile
+from pathlib import Path
 
 class AudioManager:
-    def __init__(self):
-        self.temp_dir = tempfile.mkdtemp()
+    def __init__(self, temp_dir=None):
+        # Use provided temp_dir, or create in system's temp directory
+        if temp_dir:
+            self.temp_dir = Path(temp_dir)
+        else:
+            self.temp_dir = Path(tempfile.gettempdir()) / 'etv_video_editor'
+        
+        os.makedirs(self.temp_dir, exist_ok=True)
+            
         self.original_audio_path = None
         self.final_audio_path = None
         self.video_clip = None
-        self.additional_audio = []  # List to store additional audio tracks
+        self.additional_audio = []
+
+    def get_temp_dir(self) -> str:
+        """Get the current temporary directory path"""
+        return self.temp_dir
+
+    def set_temp_dir(self, temp_dir: str) -> None:
+        """Set a custom temporary directory path"""
+        if self.original_audio_path or self.final_audio_path:
+            raise RuntimeError("Cannot change temp directory while audio files exist")
         
+        os.makedirs(temp_dir, exist_ok=True)
+        self.temp_dir = temp_dir
+
     def extract_audio_from_video(self, video_path: str):
         """Extract audio from video and save to temp file"""
         print(f"Extracting audio from: {video_path}")
@@ -79,9 +99,14 @@ class AudioManager:
         if self.video_clip:
             self.video_clip.close()
         
-        if os.path.exists(self.temp_dir):
+        # Convert paths to strings for comparison
+        temp_dir_str = str(self.temp_dir)
+        temp_root_str = str(Path(tempfile.gettempdir()))
+        
+        # Only remove directory if it's the default temp location
+        if os.path.exists(temp_dir_str) and temp_dir_str.startswith(temp_root_str):
             import shutil
-            shutil.rmtree(self.temp_dir)
+            shutil.rmtree(temp_dir_str)
 
     def __del__(self):
         self.cleanup()

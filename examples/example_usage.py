@@ -1,11 +1,11 @@
 import os
 import logging
-from core.video_processor import VideoProcessor
-from core.timeline import Timeline  # Import Timeline class from core module
-from core.audio.audio_manager import AudioManager
-from core.effects.video_clip_effect import VideoClipEffect
-from core.effects.photo_overlay_effect import PhotoOverlayEffect
-from core.effects.screen_shake_effect import ScreenShakeEffect
+from etv_video_editor.core.video_processor import VideoProcessor
+from etv_video_editor.core.timeline import Timeline
+from etv_video_editor.core.audio.audio_manager import AudioManager
+from etv_video_editor.core.effects.video_clip_effect import VideoClipEffect
+from etv_video_editor.core.effects.photo_overlay_effect import PhotoOverlayEffect
+from etv_video_editor.core.effects.screen_shake_effect import ScreenShakeEffect
 
 def process_video_recipe(recipe_json, video_path, assets_dir):
     try:

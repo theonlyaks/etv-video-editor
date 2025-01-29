@@ -25,9 +25,12 @@ class ScreenShakeEffect(BaseEffect):
             # Get the frame timing
             intensity = self.parameters['intensity']
 
+            # Convert intensity to integer for random.randint
+            intensity_int = int(intensity)
+
             # Generate random displacement
-            dx = random.randint(-intensity, intensity)
-            dy = random.randint(-intensity, intensity)
+            dx = random.randint(-intensity_int, intensity_int)
+            dy = random.randint(-intensity_int, intensity_int)
 
             # Create translation matrix
             matrix = np.float32([[1, 0, dx], [0, 1, dy]])
