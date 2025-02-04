@@ -1,6 +1,11 @@
 from typing import Dict, List, Optional
 import random
 from .base import PhotoProvider, Photo
+from ..utils.download import download_asset
+import logging
+import os
+import re
+
 
 class PhotoManager:
     def __init__(self):
@@ -49,3 +54,31 @@ class PhotoManager:
             
         chosen_photo = random.choice(top_photos)
         return await self.get_by_id(provider, chosen_photo.id)
+
+    async def get_photo(self, 
+                       query: str,
+                       filepath: Optional[str] = None,
+                       provider: Optional[str] = None,
+                       top_k: int = 3,
+                       **kwargs) -> Optional[str]:
+        """
+        Search for a photo and download it in one step.
+        Returns the path to the downloaded photo or None if failed.
+        """
+        try:
+            logging.info(f"Downloaded photo for query 1'{query}'")
+            print(f"Downloaded photo for query 1'{query}'")
+            photo = await self.get_random_photo(query, provider, top_k, **kwargs)
+            if photo and photo.url:
+                if filepath is None:
+                    extension = os.path.splitext(photo.url)[1] or '.jpg'
+                    filepath = f"{query}{extension}"
+                logging.info(f"Downloaded photo for query '{photo.url}'")
+                print(f"Downloaded photo for query 1'{photo.url}'")
+
+                downloaded_path = await download_asset(photo.url)
+                logging.info(f"Downloaded photo for query '{query}' to: {downloaded_path}")
+                return downloaded_path
+        except Exception as e:
+            logging.error(f"Failed to get and download photo for query '{query}': {str(e)}")
+        return None

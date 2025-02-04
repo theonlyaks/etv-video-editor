@@ -68,3 +68,25 @@ class FootageManager:
         
         # Get full video details using ID
         return await self.get_by_id(provider, chosen_video.id)
+
+    async def get_video(self, query: str, provider: Optional[str] = None, **kwargs) -> Optional[str]:
+        """
+        Get and download a video from the first available provider.
+        
+        Args:
+            query: Search query
+            provider: Specific provider to use (optional)
+            **kwargs: Additional search parameters
+        
+        Returns:
+            str: Local path to the downloaded video or None if not found
+        """
+        providers_to_search = [provider] if provider else list(self.providers.keys())
+        
+        for prov_name in providers_to_search:
+            if prov_name in self.providers:
+                video_path = await self.providers[prov_name].get_video(query, **kwargs)
+                if video_path:
+                    return video_path
+        
+        return None

@@ -1,6 +1,7 @@
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from typing import List, Optional, Literal
+from ..utils.download import download_asset
 
 @dataclass
 class GeneratedImage:
@@ -20,3 +21,29 @@ class ImageGenerator(ABC):
                       n: int = 1,
                       **kwargs) -> List[GeneratedImage]:
         pass
+
+    async def get_image(self, 
+                       prompt: str,
+                       size: str = "1024x1024",
+                       quality: str = "standard",
+                       **kwargs) -> Optional[str]:
+        """
+        Generate and download an AI image, returning the local path.
+        
+        Args:
+            prompt: Text prompt for image generation
+            size: Image size (e.g. "1024x1024")
+            quality: Image quality
+            **kwargs: Additional generation parameters
+            
+        Returns:
+            str: Local path to the downloaded image or None if generation failed
+        """
+        images = await self.generate(prompt=prompt, size=size, quality=quality, n=1, **kwargs)
+        if not images:
+            return None
+            
+        image = images[0]
+        if image and image.url:
+            return await download_asset(image.url)
+        return None

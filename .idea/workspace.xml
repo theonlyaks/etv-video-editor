@@ -5,36 +5,16 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="9c39c5ea-93f0-46cf-b3a7-cdf6bcadd838" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/etv-video-editor.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/etv-video-editor.iml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/setup.py" beforeDir="false" afterPath="$PROJECT_DIR$/setup.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/core/__init__.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/core/__init__.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/core/audio/audio_analysis.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/core/audio/audio_analysis.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/core/audio/audio_manager.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/core/audio/audio_manager.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/core/effects/__init__.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/core/effects/__init__.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/core/effects/base_effect.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/core/effects/base_effect.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/core/effects/image_overlay.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/core/effects/image_overlay.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/core/effects/photo_overlay_effect.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/core/effects/photo_overlay_effect.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/core/effects/screen_shake_effect.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/core/effects/screen_shake_effect.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/core/effects/upscale_effect.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/core/effects/upscale_effect.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/core/effects/video_clip_effect.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/core/effects/video_clip_effect.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/core/effects/zoom_effect.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/core/effects/zoom_effect.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/core/footage/base.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/core/footage/base.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/core/footage/manager.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/core/footage/manager.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/core/footage/pexels.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/core/footage/pexels.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/core/photo_gen/__init__.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/core/photo_gen/__init__.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/core/photo_gen/base.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/core/photo_gen/base.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/core/photo_gen/manager.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/core/photo_gen/manager.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/core/photo_gen/providers/__init__.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/core/photo_gen/providers/__init__.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/core/photo_gen/providers/dalle.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/core/photo_gen/providers/dalle.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/core/photos/base.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/core/photos/base.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/core/photos/manager.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/core/photos/manager.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/core/photos/providers/pexels.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/core/photos/providers/pexels.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/core/timeline.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/core/timeline.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/core/utils/download.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/core/utils/download.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/core/video_processor.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/core/video_processor.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/example_usage.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/example_usage.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/example_usage_backup.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/example_usage_backup.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/etv_video_editor/core/effects/upscale_effect.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/etv_video_editor/core/footage/base.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/core/footage/base.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/etv_video_editor/core/footage/manager.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/core/footage/manager.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/etv_video_editor/core/photo_gen/base.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/core/photo_gen/base.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/etv_video_editor/core/photo_gen/manager.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/core/photo_gen/manager.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/etv_video_editor/core/photos/manager.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/core/photos/manager.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/etv_video_editor/core/utils/download.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/core/utils/download.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/etv_video_editor/example_usage.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/example_usage.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/etv_video_editor/example_usage_backup.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/example_usage_backup.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -65,14 +45,14 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "git-widget-placeholder": "developer",
-    "last_opened_file_path": "C:/Users/dream/PycharmProjects/etv-video-editor/assets",
-    "settings.editor.selected.configurable": "preferences.pluginManager"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;developer&quot;,
+    &quot;last_opened_file_path&quot;: &quot;C:/Users/dream/PycharmProjects/etv-video-editor/assets&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.pluginManager&quot;
   }
-}]]></component>
+}</component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
       <recent name="C:\Users\dream\PycharmProjects\etv-video-editor\assets" />
