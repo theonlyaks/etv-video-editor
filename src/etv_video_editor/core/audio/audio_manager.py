@@ -3,6 +3,7 @@ from pydub import AudioSegment
 import os
 import tempfile
 from pathlib import Path
+from math import log10
 
 class AudioManager:
     def __init__(self, temp_dir=None):
@@ -18,6 +19,7 @@ class AudioManager:
         self.final_audio_path = None
         self.video_clip = None
         self.additional_audio = []
+        self.default_volume = 1.0  # Add default volume property
 
     def get_temp_dir(self) -> str:
         """Get the current temporary directory path"""
@@ -47,20 +49,37 @@ class AudioManager:
             print("Warning: Video has no audio track")
             return False
 
-    def add_audio(self, audio_path: str, start_time: float = 0, duration: float = None):
-        """Add additional audio track to be mixed"""
+    def add_audio(self, audio_path: str, start_time: float = 0, duration: float = None, volume: float = None, loop: bool = False):
+        """
+        Add additional audio track to be mixed
+        
+        Args:
+            audio_path (str): Path to the audio file
+            start_time (float): Start time in seconds
+            duration (float): Duration in seconds (optional). If None and loop=True, will loop for entire video
+            volume (float): Volume scale between 0 and 1 (0 = mute, 1 = original volume, 0.5 = half volume)
+            loop (bool): Whether to loop the audio if duration is longer than audio length
+        """
         if not os.path.exists(audio_path):
             print(f"Audio file not found: {audio_path}")
             return False
+        
+        # Use default volume if none specified
+        if volume is None:
+            volume = self.default_volume
+        
+        # Clamp volume between 0 and 1
+        volume = max(0, min(1, volume))
             
         self.additional_audio.append({
             'path': audio_path,
             'start_time': start_time,
-            'duration': duration
+            'duration': duration,
+            'volume': volume,
+            'loop': loop
         })
-        print(f"Added audio track: {audio_path} at {start_time}s")
+        print(f"Added audio track: {audio_path} at {start_time}s with volume {volume} {'(looping)' if loop else ''}")
         
-        # Mix immediately if we have original audio
         if self.original_audio_path:
             self._mix_audio()
         return True
@@ -70,10 +89,34 @@ class AudioManager:
         try:
             # Load original audio
             final_audio = AudioSegment.from_wav(self.original_audio_path)
+            total_duration = len(final_audio)  # Get total duration in milliseconds
             
             # Mix in additional tracks
             for track in self.additional_audio:
                 audio_segment = AudioSegment.from_file(track['path'])
+                original_length = len(audio_segment)
+                
+                # Apply volume adjustment (convert 0-1 scale to decibel reduction)
+                volume = track.get('volume', 1.0)
+                if volume < 1:
+                    # Convert to decibel reduction (0 = -infinity dB, 1 = 0 dB)
+                    if volume > 0:
+                        db_reduction = 20 * log10(volume)
+                        audio_segment = audio_segment + db_reduction
+                    else:
+                        # If volume is 0, make it silent
+                        audio_segment = audio_segment - 100  # effectively mute
+                
+                # Handle looping if enabled and duration is specified
+                if track['loop'] and (track['duration'] is None or 
+                                    int(track['duration'] * 1000) > original_length):
+                    # Calculate how many loops we need
+                    needed_duration = total_duration - int(track['start_time'] * 1000)
+                    if track['duration']:
+                        needed_duration = min(needed_duration, int(track['duration'] * 1000))
+                    
+                    num_loops = (needed_duration + original_length - 1) // original_length
+                    audio_segment = audio_segment * num_loops
                 
                 # Apply duration limit if specified
                 if track['duration']:
