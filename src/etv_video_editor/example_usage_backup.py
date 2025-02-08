@@ -22,6 +22,8 @@ from etv_video_editor.core.effects.square_frame_effect import SquareFrameEffect
 from etv_video_editor.core.effects.full_screen_effect import FullScreenEffect
 from etv_video_editor.core.effects.video_overlay_effect import VideoOverlayEffect
 from etv_video_editor.core.effects.split_screen_effect import SplitScreenEffect
+from etv_video_editor.core.utils.thumbnail_extractor import ThumbnailExtractor
+from etv_video_editor.core.utils.video_clipper import VideoClipper
 
 PEXELS_API_KEY = "bxlmmXqonVXEyyS3xXQnOkz0PFhquLSztmVZTbUDIIpo6rsfUO8jV9z6"  # Replace with your API key
 OPENAI_API_KEY = "<YOUR_OPENAI_API_KEY>"
@@ -111,6 +113,48 @@ async def test_assets():
 
     return video_path if video_url else None
 
+async def test_thumbnail_extraction(video_path: str, download_dir: str = None):
+    """Test the thumbnail extraction functionality."""
+    try:
+        extractor = ThumbnailExtractor()
+        result = await extractor.extract_thumbnail(
+            video_path=video_path,
+            download_dir=download_dir
+        )
+        
+        if result["status"] == "success":
+            print(f"Successfully extracted thumbnail to: {result['thumbnail_path']}")
+        else:
+            print(f"Failed to extract thumbnail: {result['error']}")
+            
+        return result
+    except Exception as e:
+        print(f"Error in thumbnail extraction: {e}")
+        return {"status": "error", "error": str(e)}
+
+async def test_video_clip(video_path: str, start_time: float, end_time: float, download_dir: str = None):
+    """Test the video clipping functionality."""
+    try:
+        clipper = VideoClipper()
+        result = await clipper.clip_video(
+            video_path=video_path,
+            start_time=start_time,
+            end_time=end_time,
+            download_dir=download_dir
+        )
+        
+        if result["status"] == "success":
+            print(f"Successfully created clip at: {result['clip_path']}")
+            print(f"Clip duration: {result['duration']:.2f} seconds")
+            print(f"Total frames: {result['total_frames']}")
+        else:
+            print(f"Failed to create clip: {result['error']}")
+            
+        return result
+    except Exception as e:
+        print(f"Error in video clipping: {e}")
+        return {"status": "error", "error": str(e)}
+
 def main():
     try:
         # Set up logging
@@ -158,16 +202,16 @@ def main():
         # gen_manager = GeneratorManager()
         # dalle_gen = DalleGenerator(api_key=OPENAI_API_KEY)
         # gen_manager.add_generator("dalle", dalle_gen)
-
+        #
         # image_path = asyncio.run(gen_manager.get_image(
         #     prompt="Generate promotional attractive easy to understand photo...",
         #     provider="dalle",
-        #     size="1024x1792",
+        #     size="1024x1024",
         #     quality="standard"
         # ))
-        # print(f"Downloaded AI image to: {image_path}")
 
-        # return
+
+
         a=2
         if a==3:
             video_path = downloaded_video_path
@@ -176,8 +220,20 @@ def main():
             script_dir = os.path.dirname(os.path.abspath(__file__))
             project_root = os.path.dirname(script_dir)
             assets_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "assets")
+            download_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "downloads")
+
             video_path = os.path.join(assets_dir, "sd1.mp4")
-        
+
+            # Test both thumbnail extraction and video clipping
+            # thumb_result = asyncio.run(test_thumbnail_extraction(video_path, download_dir))
+            # print(f"Thumbnail extraction result: {thumb_result}")
+            
+            clip_result = asyncio.run(test_video_clip(video_path, 1.0, 3.0, download_dir))
+            print(f"Video clipping result: {clip_result}")
+
+            return
+        # Test thumbnail extraction
+
         # Initialize components
         video_proc = VideoProcessor(video_path)
         timeline = Timeline()
@@ -208,30 +264,30 @@ def main():
         # timeline.add_effect(0, color_effect, start_time=0.0, duration=5)
 
 
-        effect = FullScreenEffect(i_path, start_time=2, duration=5,
-                                    is_video=False, pan_amplitude=10,
-                                    zoom_factor=1.2, zoom_speed=0.0012)
-
-        timeline.add_effect(0, effect,
-                          start_time=2.0,
-                          duration=5.0)
+        # effect = FullScreenEffect(i_path, start_time=2, duration=5,
+        #                             is_video=False, pan_amplitude=10,
+        #                             zoom_factor=1.2, zoom_speed=0.0012)
+        #
+        # timeline.add_effect(0, effect,
+        #                   start_time=2.0,
+        #                   duration=5.0)
 
           
         # # Add split screen effect
-        split_effect = SplitScreenEffect(
-            second_media_path=v_path,  # Path to your second video
-            start_time=1.0,
-            is_video=True,
-            duration=5.0,
-            gap_size=10,  # 10 pixel gap between videos
-            gap_color=(0, 0, 0),  # White gap
-            padding=20,  # 20 pixels padding on all sides
-            corner_radius=15,
-            pan_amplitude=5,
-            zoom_speed=0.0012,
-            zoom_factor=1.2,
-            inverse = True  # second video will be on top
-        )
+        # split_effect = SplitScreenEffect(
+        #     second_media_path=v_path,  # Path to your second video
+        #     start_time=1.0,
+        #     is_video=True,
+        #     duration=5.0,
+        #     gap_size=10,  # 10 pixel gap between videos
+        #     gap_color=(0, 0, 0),  # White gap
+        #     padding=20,  # 20 pixels padding on all sides
+        #     corner_radius=15,
+        #     pan_amplitude=5,
+        #     zoom_speed=0.0012,
+        #     zoom_factor=1.2,
+        #     inverse = True  # second video will be on top
+        # )
         # timeline.add_effect(0, split_effect, start_time=1.0, duration=5.0)
         #
         #
@@ -239,7 +295,7 @@ def main():
         square_effect1 = SquareFrameEffect(
             start_time=1.0,
             duration=5.0,
-            padding_percent=10,
+            padding_percent=5,
             is_video=False,
             media_path=i_path,
             corner_radius=5,
@@ -248,7 +304,7 @@ def main():
             zoom_speed=0.0012,
             background_opacity=0.3
         )
-        # timeline.add_effect(0, square_effect1, start_time=0.0, duration=3.0)
+        timeline.add_effect(0, square_effect1, start_time=0.0, duration=3.0)
 
         # Example 2: Square frame effect with picture-in-picture
         # square_effect2 = SquareFrameEffect(
