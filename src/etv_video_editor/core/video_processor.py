@@ -1,15 +1,18 @@
 import cv2
-import time
-from typing import Dict
+from moviepy.editor import VideoFileClip
 import tempfile
 import os
+import time
 import subprocess
 from .output.output_handler import OutputHandler
+import time
+from typing import Dict
 
 class VideoProcessor:
-    def __init__(self, input_path: str):
+    def __init__(self, input_path: str, temp_dir: str = None):
         self.cap = None  # Initialize cap to None
-        self.temp_dir = None  # Initialize temp_dir to None
+        self.temp_dir = temp_dir
+        os.makedirs(self.temp_dir, exist_ok=True)
         self.input_path = input_path  # Store input path
         self.WINDOW_NAME = "Video Preview"  # Add constant for window name
         
@@ -37,9 +40,9 @@ class VideoProcessor:
             
         self.width = int(self.cap.get(cv2.CAP_PROP_FRAME_WIDTH))
         self.height = int(self.cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
-        self.temp_dir = tempfile.mkdtemp()
         self.duration = self.frame_count / self.fps
         self.output_handler = OutputHandler()
+        self.clip = VideoFileClip(input_path)
 
     def _resize_frame_to_screen(self, frame):
         """Resize frame to fit screen while maintaining aspect ratio"""
@@ -68,6 +71,7 @@ class VideoProcessor:
                      preview: bool = False,
                      preview_fps: float = None) -> None:
         try:
+
             # Process frames with OpenCV
             temp_video_path = None if preview else self.output_handler.get_temp_path('temp_video.mp4')
             fourcc = cv2.VideoWriter_fourcc(*'mp4v')
@@ -144,6 +148,10 @@ class VideoProcessor:
             else:
                 cv2.destroyAllWindows()
 
+        except Exception as e:
+            print(f"Error processing video: {e}")
+            raise
+
         finally:
             # Ensure resources are properly released
             if hasattr(self, 'cap') and self.cap is not None:
@@ -161,5 +169,7 @@ class VideoProcessor:
             if hasattr(self, 'temp_dir') and self.temp_dir is not None and os.path.exists(self.temp_dir):
                 import shutil
                 shutil.rmtree(self.temp_dir)
+            if hasattr(self, 'clip'):
+                self.clip.close()
         except Exception:
             pass  # Suppress errors during cleanup

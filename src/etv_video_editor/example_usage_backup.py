@@ -240,11 +240,16 @@ def main():
             return
         # Test thumbnail extraction
 
-        # Initialize components
-        video_proc = VideoProcessor(video_path)
+        # Initialize components with temp_dir
+        temp_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "temp")
+        os.makedirs(temp_dir, exist_ok=True)
+
+        # Initialize components with temp directory
+        video_proc = VideoProcessor(video_path, temp_dir=temp_dir)
         timeline = Timeline()
         timeline.set_fps(video_proc.fps)
-        audio_manager = AudioManager()
+        audio_manager = AudioManager(temp_dir=temp_dir)
+
         layer = timeline.add_layer("Zoom Layer")
         v_path = os.path.join(assets_dir, 'aw.mp4')
         i_path = os.path.join(assets_dir, 'q.jpg')
