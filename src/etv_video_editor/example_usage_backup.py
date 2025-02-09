@@ -121,12 +121,12 @@ async def test_thumbnail_extraction(video_path: str, download_dir: str = None):
             video_path=video_path,
             download_dir=download_dir
         )
-        
+
         if result["status"] == "success":
             print(f"Successfully extracted thumbnail to: {result['thumbnail_path']}")
         else:
             print(f"Failed to extract thumbnail: {result['error']}")
-            
+
         return result
     except Exception as e:
         print(f"Error in thumbnail extraction: {e}")
@@ -166,6 +166,8 @@ def main():
         # icon_manager.add_provider("iconfinder",
         #     IconFinderProvider(api_key="Mbp9h2KoxKaszkG1xFUMGq7qo52G0W817yEA9hCnbuqFiC5uWkHkJwvQA2yDIjpY"))
         #
+        download_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "output")
+
         # photo_manager = PhotoManager()
         #
         # # Add Pexels photo provider
@@ -175,7 +177,8 @@ def main():
         # photo_path = asyncio.run(photo_manager.get_photo(
         #     query="paris",
         #     orientation="landscape",
-        #     size="large"
+        #     size="large",
+        #     download_dir=download_dir
         # ))
         # if photo_path:
         #     print(f"Downloaded photo to: {photo_path}")
@@ -187,30 +190,33 @@ def main():
         # Test both video and photo functionality
         # downloaded_video_path = asyncio.run(test_assets())
         # footage_manager = FootageManager()
-        #
-        # # Add Pexels provider (replace with your API key)
+        # #
+        # # # Add Pexels provider (replace with your API key)
         # pexels_provider = PexelsProvider(api_key="bxlmmXqonVXEyyS3xXQnOkz0PFhquLSztmVZTbUDIIpo6rsfUO8jV9z6")
         # footage_manager.add_provider("pexels", pexels_provider)
         #
         # video_path = asyncio.run(footage_manager.get_video(
         #     query="princess",
         #     orientation="portrait",
-        #     size="small"
+        #     size="small",
+        #     download_dir=download_dir
         # ))
         # print(video_path)
+        # return
 
-        # gen_manager = GeneratorManager()
-        # dalle_gen = DalleGenerator(api_key=OPENAI_API_KEY)
-        # gen_manager.add_generator("dalle", dalle_gen)
-        #
-        # image_path = asyncio.run(gen_manager.get_image(
-        #     prompt="Generate promotional attractive easy to understand photo...",
-        #     provider="dalle",
-        #     size="1024x1024",
-        #     quality="standard"
-        # ))
+        gen_manager = GeneratorManager()
+        dalle_gen = DalleGenerator(api_key=OPENAI_API_KEY)
+        gen_manager.add_generator("dalle", dalle_gen)
 
-
+        image_path = asyncio.run(gen_manager.get_image(
+            prompt="Generate promotional attractive easy to understand photo...",
+            provider="dalle",
+            size="1024x1024",
+            quality="standard",
+            download_dir=download_dir
+        ))
+        print(image_path)
+        return
 
         a=2
         if a==3:
@@ -332,10 +338,10 @@ def main():
 
 
         #
-        # icon_path = asyncio.run(icon_manager.get_icon(
-        #     query="joke",
-        #     filepath=os.path.join(assets_dir, "jo23232232323ke_icon.png")
-        # ))
+        icon_path = asyncio.run(icon_manager.get_icon(
+            query="joke",
+            filepath=os.path.join(assets_dir, "jo23232232323ke_icon.png")
+        ))
         #
         # # icon_path = asyncio.run(icon_manager.get_icon("joke"))
         #

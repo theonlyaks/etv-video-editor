@@ -26,6 +26,7 @@ class ImageGenerator(ABC):
                        prompt: str,
                        size: str = "1024x1024",
                        quality: str = "standard",
+                       download_dir: Optional[str] = None,
                        **kwargs) -> Optional[str]:
         """
         Generate and download an AI image, returning the local path.
@@ -34,6 +35,7 @@ class ImageGenerator(ABC):
             prompt: Text prompt for image generation
             size: Image size (e.g. "1024x1024")
             quality: Image quality
+            download_dir: Directory to download the image to
             **kwargs: Additional generation parameters
             
         Returns:
@@ -45,5 +47,8 @@ class ImageGenerator(ABC):
             
         image = images[0]
         if image and image.url:
-            return await download_asset(image.url)
+            return await download_asset(
+                image.url,
+                download_dir=download_dir
+            )
         return None

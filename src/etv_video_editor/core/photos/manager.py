@@ -59,6 +59,7 @@ class PhotoManager:
                        query: str,
                        filepath: Optional[str] = None,
                        provider: Optional[str] = None,
+                       download_dir: Optional[str] = None,
                        top_k: int = 3,
                        **kwargs) -> Optional[str]:
         """
@@ -66,19 +67,19 @@ class PhotoManager:
         Returns the path to the downloaded photo or None if failed.
         """
         try:
-            logging.info(f"Downloaded photo for query 1'{query}'")
-            print(f"Downloaded photo for query 1'{query}'")
             photo = await self.get_random_photo(query, provider, top_k, **kwargs)
             if photo and photo.url:
                 if filepath is None:
                     extension = os.path.splitext(photo.url)[1] or '.jpg'
                     filepath = f"{query}{extension}"
-                logging.info(f"Downloaded photo for query '{photo.url}'")
-                print(f"Downloaded photo for query 1'{photo.url}'")
 
-                downloaded_path = await download_asset(photo.url)
-                logging.info(f"Downloaded photo for query '{query}' to: {downloaded_path}")
+                downloaded_path = await download_asset(
+                    photo.url,
+                    download_dir=download_dir,
+                    filename=filepath
+                )
+                logging.info(f"Downloaded photo to: {downloaded_path}")
                 return downloaded_path
         except Exception as e:
-            logging.error(f"Failed to get and download photo for query '{query}': {str(e)}")
+            logging.error(f"Failed to get photo: {str(e)}")
         return None
