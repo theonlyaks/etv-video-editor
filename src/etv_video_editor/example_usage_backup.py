@@ -462,6 +462,7 @@ def main():
             audio_manager=audio_manager,  # Pass the AudioManager instance
             output_settings=output_settings,
             preview=False,
+            temp_dir=temp_dir
         )
     except Exception as e:
         print(f"Unexpected error: {e}")
