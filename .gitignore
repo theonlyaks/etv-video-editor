@@ -32,7 +32,6 @@ ENV/
 *.swo
 
 # Project specific
-output/
 temp/
 *.mp4
 *.mp3
