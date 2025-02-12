@@ -8,7 +8,7 @@ class SquareFrameEffect(BaseEffect):
                  is_video: bool = True, padding_percent: float = 20, 
                  background_opacity: float = 0.3, corner_radius: int = 30, 
                  pan_amplitude: int = 0, zoom_factor: float = 1.2, 
-                 zoom_speed: float = 0.0002):
+                 zoom_speed: float = 0.0002, height_percent: float = None):
         super().__init__()
         
         self.media_path = media_path
@@ -29,7 +29,8 @@ class SquareFrameEffect(BaseEffect):
             'duration': {'type': float, 'min': 0.0},
             'padding_percent': {'type': float, 'min': 0.0, 'max': 40.0},
             'background_opacity': {'type': float, 'min': 0.0, 'max': 1.0},
-            'corner_radius': {'type': int, 'min': 0, 'max': 100}
+            'corner_radius': {'type': int, 'min': 0, 'max': 100},
+            'height_percent': {'type': float, 'min': 0.0, 'max': 80.0}  # New parameter
         }
         
         self.parameter_specs.update({
@@ -43,7 +44,8 @@ class SquareFrameEffect(BaseEffect):
             'duration': duration,
             'padding_percent': padding_percent,
             'background_opacity': background_opacity,
-            'corner_radius': corner_radius
+            'corner_radius': corner_radius,
+            'height_percent': height_percent  # New parameter
         }
 
         self.parameters.update({
@@ -73,29 +75,29 @@ class SquareFrameEffect(BaseEffect):
             
         return mask
 
-    def _resize_maintain_ratio(self, frame: np.ndarray, target_size: int) -> np.ndarray:
-        """Resize frame to fill square while maintaining aspect ratio"""
+    def _resize_maintain_ratio(self, frame: np.ndarray, target_width: int, target_height: int) -> np.ndarray:
+        """Resize frame to fill rectangle while maintaining aspect ratio"""
         h, w = frame.shape[:2]
-        target_ratio = 1.0  # square
+        target_ratio = target_width / target_height
         current_ratio = w / h
 
         if current_ratio > target_ratio:
-            # Image is wider than square - scale by height
-            new_height = target_size
-            new_width = int(target_size * current_ratio)
+            # Image is wider than target - scale by height
+            new_height = target_height
+            new_width = int(target_height * current_ratio)
             resized = cv2.resize(frame, (new_width, new_height))
-            # Crop center to square
-            start_x = (new_width - target_size) // 2
-            return resized[:, start_x:start_x + target_size]
+            # Crop center to target width
+            start_x = (new_width - target_width) // 2
+            return resized[:, start_x:start_x + target_width]
         else:
-            # Image is taller than square - scale by width
-            new_width = target_size
-            new_height = int(target_size / current_ratio)
+            # Image is taller than target - scale by width
+            new_width = target_width
+            new_height = int(target_width / current_ratio)
             resized = cv2.resize(frame, (new_width, new_height))
-            # Crop center to square
-            start_y = (new_height - target_size) // 2
-            return resized[start_y:start_y + target_size, :]
-    
+            # Crop center to target height
+            start_y = (new_height - target_height) // 2
+            return resized[start_y:start_y + target_height, :]
+
     def _calculate_pan_offset(self, frame_number: int) -> int:
         """Calculate horizontal pan offset based on frame number"""
         if self.parameters['pan_amplitude'] == 0:
@@ -109,34 +111,37 @@ class SquareFrameEffect(BaseEffect):
         additional_zoom = frame_number * zoom_speed
         return min(base_zoom + additional_zoom, base_zoom + 0.3)
 
-    def _apply_zoom_and_pan(self, frame: np.ndarray, target_size: int, pan_offset: int, frame_number: int) -> np.ndarray:
+    def _apply_zoom_and_pan(self, frame: np.ndarray, target_width: int, target_height: int, pan_offset: int, frame_number: int) -> np.ndarray:
         """Apply zoom and pan effect to the frame"""
         zoom = self._calculate_dynamic_zoom(frame_number)
-        zoomed_size = int(target_size * zoom)
+        zoomed_width = int(target_width * zoom)
+        zoomed_height = int(target_height * zoom)
         
         # Resize frame to zoomed size while maintaining aspect ratio
         h, w = frame.shape[:2]
         current_ratio = w / h
+        target_ratio = target_width / target_height
         
         # Calculate dimensions to maintain aspect ratio
-        if current_ratio > 1.0:
-            new_width = int(zoomed_size * current_ratio)
-            new_height = zoomed_size
+        if current_ratio > target_ratio:
+            new_width = int(zoomed_height * current_ratio)
+            new_height = zoomed_height
         else:
-            new_width = zoomed_size
-            new_height = int(zoomed_size / current_ratio)
+            new_width = zoomed_width
+            new_height = int(zoomed_width / current_ratio)
             
         zoomed = cv2.resize(frame, (new_width, new_height))
         
-        # Always pan horizontally regardless of aspect ratio
-        start_y = (new_height - target_size) // 2
-        start_x = (new_width - target_size) // 2 + pan_offset
+        # Calculate crop positions
+        start_y = (new_height - target_height) // 2
+        start_x = (new_width - target_width) // 2 + pan_offset
         
-        # Ensure horizontal bounds
-        start_x = max(0, min(start_x, new_width - target_size))
+        # Ensure bounds
+        start_x = max(0, min(start_x, new_width - target_width))
+        start_y = max(0, min(start_y, new_height - target_height))
         
-        # Extract square portion with horizontal pan only
-        return zoomed[start_y:start_y + target_size, start_x:start_x + target_size]
+        # Extract rectangular portion
+        return zoomed[start_y:start_y + target_height, start_x:start_x + target_width]
 
     def apply(self, frame: np.ndarray, frame_number: int) -> np.ndarray:
         fps = 30  # Assuming 30 fps, adjust if needed
@@ -149,7 +154,17 @@ class SquareFrameEffect(BaseEffect):
             
         height, width = frame.shape[:2]
         padding = int(width * (self.parameters['padding_percent'] / 100))
-        square_size = min(height, width - 2 * padding)
+        
+        # Calculate frame dimensions
+        frame_width = min(height, width - 2 * padding)
+        if self.parameters['height_percent']:
+            frame_height = int(height * (self.parameters['height_percent'] / 100))
+            # Adjust width to maintain reasonable proportions
+            frame_width = int(frame_height * (4/3))  # Using 4:3 ratio as default
+            # Ensure width doesn't exceed screen bounds
+            frame_width = min(frame_width, width - 2 * padding)
+        else:
+            frame_height = frame_width  # Default to square if height_percent not specified
         
         if self.media_path:
             if self.is_video:
@@ -164,7 +179,7 @@ class SquareFrameEffect(BaseEffect):
                     background_frame = cv2.resize(overlay_frame, (width, height))
                     background = cv2.GaussianBlur(background_frame, (25, 25), 0)
                     background = background.astype(float) * self.parameters['background_opacity']
-                    square_frame = self._resize_maintain_ratio(overlay_frame, square_size)
+                    frame_content = self._resize_maintain_ratio(overlay_frame, frame_width, frame_height)
                 else:
                     return frame
             else:
@@ -173,9 +188,10 @@ class SquareFrameEffect(BaseEffect):
                 background = background.astype(float) * self.parameters['background_opacity']
                 
                 # Apply zoom and pan effects to image
-                square_frame = self._apply_zoom_and_pan(
+                frame_content = self._apply_zoom_and_pan(
                     self.square_image, 
-                    square_size,
+                    frame_width,
+                    frame_height,
                     self._calculate_pan_offset(frame_number),
                     frame_number
                 )
@@ -183,36 +199,37 @@ class SquareFrameEffect(BaseEffect):
             # Use original frame with effects
             background = cv2.GaussianBlur(frame, (25, 25), 0)
             background = background.astype(float) * self.parameters['background_opacity']
-            square_frame = self._apply_zoom_and_pan(
+            frame_content = self._apply_zoom_and_pan(
                 frame, 
-                square_size,
+                frame_width,
+                frame_height,
                 self._calculate_pan_offset(frame_number),
                 frame_number
             )
         
-        # Create square frame
-        y_offset = (height - square_size) // 2
-        x_offset = (width - square_size) // 2
+        # Create frame position
+        y_offset = (height - frame_height) // 2
+        x_offset = (width - frame_width) // 2
         
-        # Create rounded corner mask
-        corner_radius = min(self.parameters['corner_radius'], square_size // 4)
-        mask = self._create_rounded_mask(square_size, square_size, corner_radius)
+        # Create rounded corner mask for rectangle
+        corner_radius = min(self.parameters['corner_radius'], min(frame_width, frame_height) // 4)
+        mask = self._create_rounded_mask(frame_width, frame_height, corner_radius)
         mask = mask.astype(float) / 255.0
         
-        # Apply mask to square frame
-        if len(square_frame.shape) == 3:
+        # Apply mask to frame content
+        if len(frame_content.shape) == 3:
             mask = np.expand_dims(mask, axis=2)
             mask = np.repeat(mask, 3, axis=2)
         
-        square_frame = square_frame * mask
-        background_portion = background[y_offset:y_offset + square_size, 
-                                     x_offset:x_offset + square_size] * (1 - mask)
-        square_frame = square_frame + background_portion
+        frame_content = frame_content * mask
+        background_portion = background[y_offset:y_offset + frame_height, 
+                                     x_offset:x_offset + frame_width] * (1 - mask)
+        frame_content = frame_content + background_portion
         
         # Create output frame
         result = background.astype(np.uint8)
-        result[y_offset:y_offset + square_size, 
-               x_offset:x_offset + square_size] = square_frame
+        result[y_offset:y_offset + frame_height, 
+               x_offset:x_offset + frame_width] = frame_content
         
         return result
 

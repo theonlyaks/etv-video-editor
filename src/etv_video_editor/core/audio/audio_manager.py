@@ -4,22 +4,27 @@ import os
 import tempfile
 from pathlib import Path
 from math import log10
+import uuid
 
 class AudioManager:
     def __init__(self, temp_dir=None):
-        # Use provided temp_dir, or create in system's temp directory
+        # Always require a temp_dir, fallback to a subdirectory in project if none provided
         if temp_dir:
             self.temp_dir = Path(temp_dir)
         else:
-            self.temp_dir = Path(tempfile.gettempdir()) / 'etv_video_editor'
+            # Fallback to project's temp directory
+            project_root = Path(__file__).parent.parent.parent.parent.parent
+            self.temp_dir = project_root / 'temp' / 'audio'
         
+        # Ensure the temp directory exists
         os.makedirs(self.temp_dir, exist_ok=True)
             
+        # Initialize paths within the temp directory
         self.original_audio_path = None
         self.final_audio_path = None
         self.video_clip = None
         self.additional_audio = []
-        self.default_volume = 1.0  # Add default volume property
+        self.default_volume = 1.0
 
     def get_temp_dir(self) -> str:
         """Get the current temporary directory path"""
@@ -28,26 +33,44 @@ class AudioManager:
     def set_temp_dir(self, temp_dir: str) -> None:
         """Set a custom temporary directory path"""
         if self.original_audio_path or self.final_audio_path:
-            raise RuntimeError("Cannot change temp directory while audio files exist")
+            # Move existing files to new temp directory if they exist
+            new_temp_dir = Path(temp_dir)
+            os.makedirs(new_temp_dir, exist_ok=True)
+            
+            if self.original_audio_path and os.path.exists(self.original_audio_path):
+                new_path = new_temp_dir / Path(self.original_audio_path).name
+                os.rename(self.original_audio_path, new_path)
+                self.original_audio_path = str(new_path)
+                
+            if self.final_audio_path and os.path.exists(self.final_audio_path):
+                new_path = new_temp_dir / Path(self.final_audio_path).name
+                os.rename(self.final_audio_path, new_path)
+                self.final_audio_path = str(new_path)
         
-        os.makedirs(temp_dir, exist_ok=True)
-        self.temp_dir = temp_dir
+        self.temp_dir = Path(temp_dir)
+        os.makedirs(self.temp_dir, exist_ok=True)
 
-    def extract_audio_from_video(self, video_path: str):
-        """Extract audio from video and save to temp file"""
-        print(f"Extracting audio from: {video_path}")
-        self.video_clip = VideoFileClip(video_path)
+    def extract_audio_from_video(self, video_path: str) -> str:
+        """Extract audio from video file and return the path to extracted audio."""
+        unique_id = str(uuid.uuid4())[:8]  # First 8 chars of UUID for brevity
+        audio_filename = f"original_audio_{unique_id}.wav"
+        self.original_audio_path = os.path.join(self.temp_dir, audio_filename)
         
-        if self.video_clip.audio is not None:
-            self.original_audio_path = os.path.join(self.temp_dir, "original_audio.wav")
-            # Write directly to WAV file
-            self.video_clip.audio.write_audiofile(self.original_audio_path)
-            self.final_audio_path = self.original_audio_path
-            print(f"Saved original audio to: {self.original_audio_path}")
-            return True
-        else:
-            print("Warning: Video has no audio track")
-            return False
+        try:
+            # Extract audio using moviepy
+            video = VideoFileClip(video_path)
+            audio = video.audio
+            if audio is not None:
+                audio.write_audiofile(self.original_audio_path)
+                video.close()
+                return self.original_audio_path
+            else:
+                print("No audio found in video file")
+                video.close()
+                return None
+        except Exception as e:
+            print(f"Error extracting audio: {e}")
+            return None
 
     def add_audio(self, audio_path: str, start_time: float = 0, duration: float = None, volume: float = None, loop: bool = False):
         """
@@ -128,8 +151,12 @@ class AudioManager:
                 # Overlay the audio at specified position
                 final_audio = final_audio.overlay(audio_segment, position=start_ms)
             
+            # Generate unique filename for mixed audio
+            unique_id = str(uuid.uuid4())[:8]
+            mixed_audio_filename = f"final_mixed_audio_{unique_id}.wav"
+            self.final_audio_path = os.path.join(self.temp_dir, mixed_audio_filename)
+            
             # Save final mixed audio
-            self.final_audio_path = os.path.join(self.temp_dir, "final_mixed_audio.wav")
             final_audio.export(self.final_audio_path, format="wav")
             print(f"Saved mixed audio to: {self.final_audio_path}")
             
@@ -142,14 +169,11 @@ class AudioManager:
         if self.video_clip:
             self.video_clip.close()
         
-        # Convert paths to strings for comparison
-        temp_dir_str = str(self.temp_dir)
-        temp_root_str = str(Path(tempfile.gettempdir()))
-        
-        # Only remove directory if it's the default temp location
-        if os.path.exists(temp_dir_str) and temp_dir_str.startswith(temp_root_str):
-            import shutil
-            shutil.rmtree(temp_dir_str)
+        # Only clean up files, not the directory itself since it was provided by user
+        if self.original_audio_path and os.path.exists(self.original_audio_path):
+            os.remove(self.original_audio_path)
+        if self.final_audio_path and os.path.exists(self.final_audio_path):
+            os.remove(self.final_audio_path)
 
     def __del__(self):
         self.cleanup()

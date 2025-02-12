@@ -8,6 +8,8 @@ from core.photos.manager import PhotoManager
 from core.photos.providers.pexels import PexelsPhotoProvider
 from core.photo_gen import GeneratorManager, DalleGenerator  # Updated import path
 from core.utils.download import download_asset
+from etv_video_editor.core.utils.transition_factory import TransitionFactory
+
 import logging
 import asyncio
 from core.effects.photo_overlay_effect import PhotoOverlayEffect
@@ -17,9 +19,13 @@ from core.icons.manager import IconManager
 from core.icons.providers.iconfinder import IconFinderProvider
 from core.effects.animated_image_overlay import AnimatedImageOverlay
 from etv_video_editor.core.effects.brand_kit_effect import BrandKitEffect, Position
+from etv_video_editor.core.effects.plain_effect import PlainEffect
 from etv_video_editor.core.effects.square_frame_effect import SquareFrameEffect
 
-from etv_video_editor.core.effects.full_screen_effect import FullScreenEffect
+from etv_video_editor.core.effects.full_screen_effect import FullScreenEffect, TransitionDirection
+from etv_video_editor.core.effects.transitions import PageTurnTransition, PixelDissolveTransition, LightLeakTransition, \
+    RippleTransition, WipeTransition, WipeStyle, ZoomTransition, ZoomStyle, \
+    GlitchTransition, GlitchStyle, SplitRevealTransition, SplitStyle, DollyZoomTransition, DollyMode
 from etv_video_editor.core.effects.video_overlay_effect import VideoOverlayEffect
 from etv_video_editor.core.effects.split_screen_effect import SplitScreenEffect
 from etv_video_editor.core.utils.thumbnail_extractor import ThumbnailExtractor
@@ -204,19 +210,19 @@ def main():
         # print(video_path)
         # return
 
-        gen_manager = GeneratorManager()
-        dalle_gen = DalleGenerator(api_key=OPENAI_API_KEY)
-        gen_manager.add_generator("dalle", dalle_gen)
-
-        image_path = asyncio.run(gen_manager.get_image(
-            prompt="Generate promotional attractive easy to understand photo...",
-            provider="dalle",
-            size="1024x1024",
-            quality="standard",
-            download_dir=download_dir
-        ))
-        print(image_path)
-        return
+        # gen_manager = GeneratorManager()
+        # dalle_gen = DalleGenerator(api_key=OPENAI_API_KEY)
+        # gen_manager.add_generator("dalle", dalle_gen)
+        #
+        # image_path = asyncio.run(gen_manager.get_image(
+        #     prompt="Generate promotional attractive easy to understand photo...",
+        #     provider="dalle",
+        #     size="1024x1024",
+        #     quality="standard",
+        #     download_dir=download_dir
+        # ))
+        # print(image_path)
+        # return
 
         a=2
         if a==3:
@@ -228,16 +234,16 @@ def main():
             assets_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "assets")
             download_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "downloads")
 
-            video_path = os.path.join(assets_dir, "sd1.mp4")
+            video_path = os.path.join(download_dir, "qq.mp4")
 
             # Test both thumbnail extraction and video clipping
             # thumb_result = asyncio.run(test_thumbnail_extraction(video_path, download_dir))
             # print(f"Thumbnail extraction result: {thumb_result}")
             
-            clip_result = asyncio.run(test_video_clip(video_path, 1.0, 3.0, download_dir))
-            print(f"Video clipping result: {clip_result}")
+            # clip_result = asyncio.run(test_video_clip(video_path, 1.0, 3.0, download_dir))
+            # print(f"Video clipping result: {clip_result}")
 
-            return
+            # return
         # Test thumbnail extraction
 
         # Initialize components with temp_dir
@@ -245,12 +251,13 @@ def main():
         os.makedirs(temp_dir, exist_ok=True)
 
         # Initialize components with temp directory
-        video_proc = VideoProcessor(video_path, temp_dir=temp_dir)
+        video_proc = VideoProcessor(video_path,temp_dir=temp_dir)
         timeline = Timeline()
         timeline.set_fps(video_proc.fps)
         audio_manager = AudioManager(temp_dir=temp_dir)
 
         layer = timeline.add_layer("Zoom Layer")
+
         v_path = os.path.join(assets_dir, 'aw.mp4')
         i_path = os.path.join(assets_dir, 'q.jpg')
 
@@ -274,14 +281,117 @@ def main():
         # Add to timeline - use total video duration
         # timeline.add_effect(0, color_effect, start_time=0.0, duration=5)
 
-
-        # effect = FullScreenEffect(i_path, start_time=2, duration=5,
-        #                             is_video=False, pan_amplitude=10,
-        #                             zoom_factor=1.2, zoom_speed=0.0012)
+        # dolly_effect = DollyZoomEffect(
+        #     start_time=0.0,
+        #     duration=0.3,
+        #     zoom_in=True,  # Start zoomed in and zoom out
+        #     intensity=1.5,  # More dramatic effect
+        #     focus_center=True  # Keep center in focus
+        # )
         #
-        # timeline.add_effect(0, effect,
-        #                   start_time=2.0,
-        #                   duration=5.0)
+        # timeline.add_effect(0, dolly_effect, start_time=0.0, duration=1.5)
+
+        effect = FullScreenEffect(i_path, start_time=2, duration=5,
+                                    is_video=False, pan_amplitude=5,
+                                    zoom_factor=0.9, zoom_speed=0.08,
+                                  )
+        # timeline.add_effect(0, effect, start_time=2.0, duration=5)
+
+        # effect.init_transition(PageTurnTransition(
+        #     direction=TransitionDirection.TOP,
+        #     duration=0.8,
+        #     curve_amplitude=0.4,  # Controls how much the page curls (0.1 to 1.0)
+        #     shadow_intensity=0.6  # Controls shadow darkness (0.0 to 1.0)
+        # ))
+
+        # effect.init_transition(PixelDissolveTransition(
+        #     duration=0.8,
+        #     block_size=16,  # Size of dissolve blocks (1-32)
+        #     randomize=True,  # Random or sequential pattern
+        #     reverse=False  # Reverse the pattern direction
+        # ))
+
+        # effect.init_transition(LightLeakTransition(
+        #     direction=TransitionDirection.RIGHT,
+        #     duration=0.8,
+        #     color=(255, 200, 100),  # Warm orange color
+        #     intensity=0.8,  # Strength of the effect (0.1 to 1.0)
+        #     blur_amount=150,  # Amount of blur/glow (50 to 200)
+        #     glow_size=0.3  # Size of the glow effect (0.1 to 0.5)
+        # ))
+
+        # effect.init_transition(RippleTransition(
+        #     duration=0.8,
+        #     frequency=20.0,  # Number of ripples (10-30)
+        #     amplitude=0.05,  # Ripple strength (0.01-0.1)
+        #     wave_count=1,  # Number of concurrent waves (1-4)
+        #     spread_speed=1.5  # How fast ripples spread (0.5-2.0)
+        # ))
+
+        # effect.init_transition(WipeTransition(
+        #     duration=0.8,
+        #     style=WipeStyle.CLOCK,
+        #     blur_edge=True,
+        #     blur_amount=5.0,
+        #     reverse=False  # False = clockwise, True = counter-clockwise
+        # ))
+        # effect.init_transition(ZoomTransition(
+        #     duration=0.8,
+        #     style=ZoomStyle.IN,  # IN, OUT, or CROSS
+        #     max_zoom=1.5,  # Maximum zoom factor (1.1 to 3.0)
+        #     blur_amount=3.0,  # Blur intensity (0.0 to 5.0)
+        #     ease_function="cubic"  # "cubic", "quartic", or "linear"
+        # ))
+        # effect.init_transition(GlitchTransition(
+        #     duration=0.8,
+        #     style=GlitchStyle.RGB_SHIFT,  # RGB_SHIFT, DIGITAL, or ANALOG
+        #     intensity=0.8,  # Effect strength (0.1 to 1.0)
+        #     frequency=0.9,  # How often glitches occur (0.1 to 1.0)
+        #     seed=42  # Optional: fixed seed for reproducible glitches
+        # ))
+
+        # effect.init_transition(SplitRevealTransition(
+        #     direction=TransitionDirection.RIGHT,
+        #     duration=0.8,
+        #     style=SplitStyle.VERTICAL,  # HORIZONTAL, VERTICAL, GRID, DIAGONAL, or CROSS
+        #     splits=2,  # Number of splits (2-12)
+        #     gap_size=2,  # Gap between splits in pixels (0-20)
+        #     offset_delay=0.1,  # Delay between split animations (0.0-0.3)
+        #     ease=True  # Use easing for smoother animation
+        # ))
+
+        # effect = PlainEffect(start_time=0.0, duration=5.0)
+
+        # effect.init_transition(WipeTransition(
+        #     direction=TransitionDirection.TOP,  # or TOP for vertical curtains
+        #     duration=0.8,
+        #     style=WipeStyle.CURTAIN,
+        #     blur_edge=True,
+        #     blur_amount=5.0,
+        #     reverse=True,  # False = open curtains, True = close curtains
+        #     curtain_curve=0  # Amount of curve in the curtain edges (0.0 to 0.5)
+        # ))
+
+        # effect.init_transition(DollyZoomTransition(
+        #     duration=0.2,
+        #     mode=DollyMode.RESET,  # PUSH_IN, PULL_OUT, or OPPOSING
+        #     intensity=2.0,  # Zoom intensity (1.1 to 2.0)
+        #     focus_center=True,  # Keep center in focus
+        #     blur_amount=0.0  # Motion blur amount (0.0 to 5.0)
+        # ))
+
+        effect = TransitionFactory.apply_transition(
+            effect=effect,
+            transition_type='curtain',
+            params={
+                'duration': 0.8,
+
+            }
+        )
+
+        timeline.add_effect(0, effect,
+                          start_time=0.0,
+                          duration=5.0)
 
           
         # # Add split screen effect
@@ -303,27 +413,32 @@ def main():
         #
         #
         # # # Example 1: Square frame effect with single video
-        square_effect1 = SquareFrameEffect(
-            start_time=1.0,
-            duration=5.0,
-            padding_percent=5,
-            is_video=False,
-            media_path=i_path,
-            corner_radius=5,
-            pan_amplitude=10,
-            zoom_factor=1.2,
-            zoom_speed=0.0012,
-            background_opacity=0.3
-        )
-        timeline.add_effect(0, square_effect1, start_time=0.0, duration=3.0)
+        # square_effect1 = SquareFrameEffect(
+        #     start_time=1.0,
+        #     duration=5.0,
+        #     padding_percent=5,
+        #     is_video=False,
+        #     media_path=i_path,
+        #     corner_radius=5,
+        #     pan_amplitude=10,
+        #     zoom_factor=1.2,
+        #     zoom_speed=0.0012,
+        #     background_opacity=0.3,
+        #     height_percent=70  # This will make the frame 60% of the screen height
+        # )
+        # timeline.add_effect(0, square_effect1, start_time=1.0, duration=5.0)
+
+
 
         # Example 2: Square frame effect with picture-in-picture
         # square_effect2 = SquareFrameEffect(
         #     start_time=4.0,
         #     duration=4.0,
-        #     video_path=secondary_video_path,
-        #     padding_percent=15,
-        #     background_opacity=0.4
+        #     padding_percent=5,
+        #     background_opacity=0.3,
+        #     media_path=v_path,
+        #     is_video=True,
+        #     height_percent=70
         # )
         # timeline.add_effect(0, square_effect2, start_time=4.0, duration=4.0)
 
@@ -343,10 +458,10 @@ def main():
 
 
         #
-        icon_path = asyncio.run(icon_manager.get_icon(
-            query="joke",
-            filepath=os.path.join(assets_dir, "jo23232232323ke_icon.png")
-        ))
+        # icon_path = asyncio.run(icon_manager.get_icon(
+        #     query="joke",
+        #     filepath=os.path.join(assets_dir, "jo23232232323ke_icon.png")
+        # ))
         #
         # # icon_path = asyncio.run(icon_manager.get_icon("joke"))
         #
@@ -436,9 +551,12 @@ def main():
         # image_effect = ImageOverlay("overlay.png", x=100, y=100)
         # timeline.add_effect(0, image_effect, start_time=1.0, duration=2.0)  # Show overlay from 1s to 3s
         #
+        audio_manager.extract_audio_from_video(str(video_path))
+
         # # Add additional audio tracks
         # audio_manager.add_audio("background_music.mp3", start_time=0)
-        # audio_manager.add_audio(os.path.join(assets_dir, "w.wav"), start_time=2.5, duration=1.0)
+        audio_manager.add_audio(os.path.join(assets_dir, "w.wav"), start_time=2.5, duration=1.0,   volume=0.5,
+                    loop=True)
         #
         # # Mix audio
         # audio_manager.mix_audio(video_duration=video_proc.duration)  # Use duration in seconds
@@ -462,7 +580,6 @@ def main():
             audio_manager=audio_manager,  # Pass the AudioManager instance
             output_settings=output_settings,
             preview=False,
-            temp_dir=temp_dir
         )
     except Exception as e:
         print(f"Unexpected error: {e}")
