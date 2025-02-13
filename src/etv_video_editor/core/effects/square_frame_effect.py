@@ -1,15 +1,19 @@
 import cv2
 import numpy as np
 from .base_effect import BaseEffect
+from .transitions import TransitionMixin, SlideTransition, TransitionDirection
 import math
 
-class SquareFrameEffect(BaseEffect):
+class SquareFrameEffect(BaseEffect, TransitionMixin):
     def __init__(self, start_time: float, duration: float, media_path: str = None, 
                  is_video: bool = True, padding_percent: float = 20, 
                  background_opacity: float = 0.3, corner_radius: int = 30, 
                  pan_amplitude: int = 0, zoom_factor: float = 1.2, 
-                 zoom_speed: float = 0.0002, height_percent: float = None):
+                 zoom_speed: float = 0.0002, height_percent: float = None,
+                 transition_direction: TransitionDirection = TransitionDirection.NONE,
+                 transition_duration: float = 0.5):
         super().__init__()
+        self.init_transition(SlideTransition(transition_direction, transition_duration))
         
         self.media_path = media_path
         self.is_video = is_video
@@ -36,7 +40,9 @@ class SquareFrameEffect(BaseEffect):
         self.parameter_specs.update({
             'pan_amplitude': {'type': int, 'min': 0, 'max': 100},
             'zoom_factor': {'type': float, 'min': 1.0, 'max': 1.5},
-            'zoom_speed': {'type': float, 'min': 0.0, 'max': 0.001}
+            'zoom_speed': {'type': float, 'min': 0.0, 'max': 0.001},
+            'transition_direction': {'type': TransitionDirection, 'default': TransitionDirection.NONE},
+            'transition_duration': {'type': float, 'min': 0.1, 'max': 2.0}
         })
         
         self.parameters = {
@@ -51,7 +57,9 @@ class SquareFrameEffect(BaseEffect):
         self.parameters.update({
             'pan_amplitude': pan_amplitude,
             'zoom_factor': zoom_factor,
-            'zoom_speed': zoom_speed
+            'zoom_speed': zoom_speed,
+            'transition_direction': transition_direction,
+            'transition_duration': transition_duration
         })
 
     def _create_rounded_mask(self, width: int, height: int, radius: int) -> np.ndarray:
@@ -106,42 +114,65 @@ class SquareFrameEffect(BaseEffect):
 
     def _calculate_dynamic_zoom(self, frame_number: int) -> float:
         """Calculate progressive zoom factor"""
-        base_zoom = self.parameters['zoom_factor']
+        base_zoom = max(0.1, self.parameters['zoom_factor'])  # Ensure minimum zoom of 0.1
         zoom_speed = self.parameters['zoom_speed']
+        
+        if zoom_speed == 0:
+            return base_zoom
+            
         additional_zoom = frame_number * zoom_speed
-        return min(base_zoom + additional_zoom, base_zoom + 0.3)
+        return base_zoom + additional_zoom  # Allow continuous zoom
 
     def _apply_zoom_and_pan(self, frame: np.ndarray, target_width: int, target_height: int, pan_offset: int, frame_number: int) -> np.ndarray:
         """Apply zoom and pan effect to the frame"""
+        # First resize frame to target size (full screen)
+        base_frame = cv2.resize(frame, (target_width, target_height))
+        
+        # Calculate zoom factor
         zoom = self._calculate_dynamic_zoom(frame_number)
         zoomed_width = int(target_width * zoom)
         zoomed_height = int(target_height * zoom)
         
-        # Resize frame to zoomed size while maintaining aspect ratio
-        h, w = frame.shape[:2]
-        current_ratio = w / h
-        target_ratio = target_width / target_height
+        # Ensure minimum dimensions of 1 pixel
+        zoomed_width = max(1, zoomed_width)
+        zoomed_height = max(1, zoomed_height)
         
-        # Calculate dimensions to maintain aspect ratio
-        if current_ratio > target_ratio:
-            new_width = int(zoomed_height * current_ratio)
-            new_height = zoomed_height
-        else:
-            new_width = zoomed_width
-            new_height = int(zoomed_width / current_ratio)
+        if zoom < 1.0:
+            # For zoom out, create smaller frame
+            small_frame = cv2.resize(base_frame, (zoomed_width, zoomed_height))
             
-        zoomed = cv2.resize(frame, (new_width, new_height))
-        
-        # Calculate crop positions
-        start_y = (new_height - target_height) // 2
-        start_x = (new_width - target_width) // 2 + pan_offset
-        
-        # Ensure bounds
-        start_x = max(0, min(start_x, new_width - target_width))
-        start_y = max(0, min(start_y, new_height - target_height))
-        
-        # Extract rectangular portion
-        return zoomed[start_y:start_y + target_height, start_x:start_x + target_width]
+            # Create output frame with same dimensions as target
+            result = np.zeros((target_height, target_width, frame.shape[2]), dtype=frame.dtype)
+            
+            # Calculate padding
+            pad_x = (target_width - zoomed_width) // 2
+            pad_y = (target_height - zoomed_height) // 2
+            
+            # Apply pan offset to horizontal padding
+            pad_x += pan_offset
+            
+            # Ensure padding doesn't go out of bounds
+            pad_x = max(0, min(pad_x, target_width - zoomed_width))
+            
+            # Place small frame on black background
+            result[pad_y:pad_y + zoomed_height, pad_x:pad_x + zoomed_width] = small_frame
+            return result
+        else:
+            # For zoom in, create larger frame
+            zoomed = cv2.resize(base_frame, (zoomed_width, zoomed_height))
+            
+            # Calculate crop position
+            start_x = (zoomed_width - target_width) // 2
+            start_y = (zoomed_height - target_height) // 2
+            
+            # Apply pan offset
+            start_x += pan_offset
+            
+            # Ensure we don't go out of bounds
+            start_x = max(0, min(start_x, zoomed_width - target_width))
+            
+            # Return cropped portion
+            return zoomed[start_y:start_y + target_height, start_x:start_x + target_width]
 
     def apply(self, frame: np.ndarray, frame_number: int) -> np.ndarray:
         fps = 30  # Assuming 30 fps, adjust if needed
@@ -151,7 +182,28 @@ class SquareFrameEffect(BaseEffect):
         if current_time < self.parameters['start_time'] or \
            current_time > self.parameters['start_time'] + self.parameters['duration']:
             return frame
+
+        # Calculate transition progress
+        time_since_start = current_time - self.parameters['start_time']
+        time_until_end = self.parameters['start_time'] + self.parameters['duration'] - current_time
+        
+        transition_duration = self.parameters['transition_duration']
+        transition_in_progress = min(time_since_start / transition_duration, 1.0)
+        transition_out_progress = min(time_until_end / transition_duration, 1.0)
+        
+        # Process the square frame effect
+        processed_frame = self._process_square_frame(frame, frame_number, current_time)
+        
+        # Apply transitions
+        if time_since_start < transition_duration:
+            processed_frame = self.apply_transition(processed_frame, frame, transition_in_progress)
+        elif time_until_end < transition_duration:
+            processed_frame = self.apply_transition(processed_frame, frame, transition_out_progress)
             
+        return processed_frame
+
+    def _process_square_frame(self, frame: np.ndarray, frame_number: int, current_time: float) -> np.ndarray:
+        """Process the square frame effect without transitions"""
         height, width = frame.shape[:2]
         padding = int(width * (self.parameters['padding_percent'] / 100))
         
@@ -159,13 +211,11 @@ class SquareFrameEffect(BaseEffect):
         frame_width = min(height, width - 2 * padding)
         if self.parameters['height_percent']:
             frame_height = int(height * (self.parameters['height_percent'] / 100))
-            # Adjust width to maintain reasonable proportions
-            frame_width = int(frame_height * (4/3))  # Using 4:3 ratio as default
-            # Ensure width doesn't exceed screen bounds
+            frame_width = int(frame_height * (4/3))
             frame_width = min(frame_width, width - 2 * padding)
         else:
-            frame_height = frame_width  # Default to square if height_percent not specified
-        
+            frame_height = frame_width
+
         if self.media_path:
             if self.is_video:
                 # Handle video overlay (keeping raw video playback)

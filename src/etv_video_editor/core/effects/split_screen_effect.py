@@ -1,15 +1,19 @@
 import cv2
 import numpy as np
 from .base_effect import BaseEffect
+from .transitions import TransitionMixin, SlideTransition, TransitionDirection
 import math
 
-class SplitScreenEffect(BaseEffect):
+class SplitScreenEffect(BaseEffect, TransitionMixin):
     def __init__(self, second_media_path: str, is_video: bool, start_time: float, duration: float, 
                  gap_size: int = 0, gap_color: tuple = (255, 255, 255),
                  inverse: bool = False, padding: int = 0, corner_radius: int = 0,
                  pan_amplitude: int = 0, zoom_factor: float = 1.2,
-                 zoom_speed: float = 0.0002):  # Add zoom_speed parameter
+                 zoom_speed: float = 0.0002,
+                 transition_direction: TransitionDirection = TransitionDirection.NONE,
+                 transition_duration: float = 0.5):
         super().__init__()
+        self.init_transition(SlideTransition(transition_direction, transition_duration))
         
         self.is_video = is_video
         if self.is_video:
@@ -31,7 +35,9 @@ class SplitScreenEffect(BaseEffect):
             'corner_radius': {'type': int, 'min': 0, 'max': 100},
             'pan_amplitude': {'type': int, 'min': 0, 'max': 100},
             'zoom_factor': {'type': float, 'min': 1.0, 'max': 1.5},
-            'zoom_speed': {'type': float, 'min': 0.0, 'max': 0.001}
+            'zoom_speed': {'type': float, 'min': 0.0, 'max': 0.001},
+            'transition_direction': {'type': TransitionDirection, 'default': TransitionDirection.NONE},
+            'transition_duration': {'type': float, 'min': 0.1, 'max': 2.0}
         }
         
         self.parameters = {
@@ -44,7 +50,9 @@ class SplitScreenEffect(BaseEffect):
             'corner_radius': corner_radius,
             'pan_amplitude': pan_amplitude,
             'zoom_factor': zoom_factor,
-            'zoom_speed': zoom_speed
+            'zoom_speed': zoom_speed,
+            'transition_direction': transition_direction,
+            'transition_duration': transition_duration
         }
 
     def _create_rounded_mask(self, width: int, height: int, radius: int) -> np.ndarray:
@@ -100,32 +108,64 @@ class SplitScreenEffect(BaseEffect):
 
     def _calculate_dynamic_zoom(self, frame_number: int) -> float:
         """Calculate progressive zoom factor"""
-        base_zoom = self.parameters['zoom_factor']
+        base_zoom = max(0.1, self.parameters['zoom_factor'])  # Ensure minimum zoom of 0.1
         zoom_speed = self.parameters['zoom_speed']
+        
+        if zoom_speed == 0:
+            return base_zoom
+            
         additional_zoom = frame_number * zoom_speed
-        return min(base_zoom + additional_zoom, base_zoom + 0.3)  # Limit max zoom
+        return base_zoom + additional_zoom  # Remove the upper limit to allow continuous zoom
 
     def _apply_zoom_and_pan(self, frame: np.ndarray, target_width: int, target_height: int, pan_offset: int, frame_number: int) -> np.ndarray:
         """Apply zoom and pan effect to the frame"""
+        # First resize frame to target size
+        base_frame = cv2.resize(frame, (target_width, target_height))
+        
         # Calculate zoomed dimensions with dynamic zoom
         zoom = self._calculate_dynamic_zoom(frame_number)
         zoomed_width = int(target_width * zoom)
         zoomed_height = int(target_height * zoom)
         
-        # Resize frame to zoomed size
-        zoomed = cv2.resize(frame, (zoomed_width, zoomed_height))
+        # Ensure minimum dimensions of 1 pixel
+        zoomed_width = max(1, zoomed_width)
+        zoomed_height = max(1, zoomed_height)
         
-        # Calculate valid pan range
-        max_pan = zoomed_width - target_width
-        
-        # Adjust pan offset to stay within bounds
-        bounded_pan = max(0, min(max_pan, (zoomed_width - target_width) // 2 + pan_offset))
-        
-        # Extract visible portion
-        return zoomed[
-            (zoomed_height - target_height) // 2:(zoomed_height + target_height) // 2,
-            bounded_pan:bounded_pan + target_width
-        ]
+        if zoom < 1.0:
+            # For zoom out, create smaller frame
+            small_frame = cv2.resize(base_frame, (zoomed_width, zoomed_height))
+            
+            # Create a black background frame
+            result = np.zeros((target_height, target_width, base_frame.shape[2]), dtype=base_frame.dtype)
+            
+            # Calculate padding
+            pad_x = (target_width - zoomed_width) // 2
+            pad_y = (target_height - zoomed_height) // 2
+            
+            # Apply pan offset to horizontal padding
+            pad_x += pan_offset
+            
+            # Ensure padding doesn't go out of bounds
+            pad_x = max(0, min(pad_x, target_width - zoomed_width))
+            
+            # Place small frame on black background
+            result[pad_y:pad_y + zoomed_height, pad_x:pad_x + zoomed_width] = small_frame
+            return result
+        else:
+            # For zoom in, create larger frame
+            zoomed = cv2.resize(base_frame, (zoomed_width, zoomed_height))
+            
+            # Calculate crop position
+            start_x = (zoomed_width - target_width) // 2
+            start_y = (zoomed_height - target_height) // 2
+            
+            # Apply pan offset
+            start_x += pan_offset
+            
+            # Ensure we don't go out of bounds
+            start_x = max(0, min(start_x, zoomed_width - target_width))
+            
+            return zoomed[start_y:start_y + target_height, start_x:start_x + target_width]
 
     def apply(self, frame: np.ndarray, frame_number: int) -> np.ndarray:
         fps = 30  # Assuming 30 fps, adjust if needed
@@ -135,11 +175,35 @@ class SplitScreenEffect(BaseEffect):
         if current_time < self.parameters['start_time'] or \
            current_time > self.parameters['start_time'] + self.parameters['duration']:
             return frame
+
+        # Calculate transition progress
+        time_since_start = current_time - self.parameters['start_time']
+        time_until_end = self.parameters['start_time'] + self.parameters['duration'] - current_time
         
-        # Get second media frame (video or image)
+        transition_duration = self.parameters['transition_duration']
+        transition_in_progress = min(time_since_start / transition_duration, 1.0)
+        transition_out_progress = min(time_until_end / transition_duration, 1.0)
+        
+        # Process the split screen effect
+        processed_frame = self._process_split_screen(frame, frame_number)
+        
+        # Apply transitions
+        if time_since_start < transition_duration:
+            processed_frame = self.apply_transition(processed_frame, frame, transition_in_progress)
+        elif time_until_end < transition_duration:
+            processed_frame = self.apply_transition(processed_frame, frame, transition_out_progress)
+            
+        return processed_frame
+
+    def _process_split_screen(self, frame: np.ndarray, frame_number: int) -> np.ndarray:
+        """Process the split screen effect without transitions"""
+        # Move the original split screen processing code here
+        height, width = frame.shape[:2]
+        
+        # Get second media frame
         if self.is_video:
             # Calculate which frame of second video to show
-            time_into_clip = current_time - self.parameters['start_time']
+            time_into_clip = frame_number / 30 - self.parameters['start_time']
             frame_in_clip = int((time_into_clip % (self.total_frames / self.second_fps)) * self.second_fps)
             
             # Read frame from second video
@@ -202,7 +266,7 @@ class SplitScreenEffect(BaseEffect):
             result[padding:padding + half_height, padding:padding + usable_width] = first_frame
             result[padding + half_height + gap:height - padding, padding:padding + usable_width] = second_frame
         
-        return result
+        return result  # The final composited split screen frame
 
     def __del__(self):
         if hasattr(self, 'second_video') and self.second_video is not None:

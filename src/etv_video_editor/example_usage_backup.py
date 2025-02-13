@@ -234,7 +234,7 @@ def main():
             assets_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "assets")
             download_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "downloads")
 
-            video_path = os.path.join(download_dir, "qq.mp4")
+            video_path = os.path.join(assets_dir, "sd1.mp4")
 
             # Test both thumbnail extraction and video clipping
             # thumb_result = asyncio.run(test_thumbnail_extraction(video_path, download_dir))
@@ -260,6 +260,7 @@ def main():
 
         v_path = os.path.join(assets_dir, 'aw.mp4')
         i_path = os.path.join(assets_dir, 'q.jpg')
+        iw_path = os.path.join(assets_dir, 'aw.jpg')
 
         # Calculate total video duration in seconds
         total_duration = video_proc.duration
@@ -291,10 +292,22 @@ def main():
         #
         # timeline.add_effect(0, dolly_effect, start_time=0.0, duration=1.5)
 
-        effect = FullScreenEffect(i_path, start_time=2, duration=5,
-                                    is_video=False, pan_amplitude=5,
-                                    zoom_factor=0.9, zoom_speed=0.08,
-                                  )
+        # effect = FullScreenEffect(v_path, start_time=2, duration=5,
+        #                             is_video=True, pan_amplitude=5,
+        #                             zoom_factor=1, zoom_speed=0.02,
+        #                           )
+        # effect = TransitionFactory.apply_transition(
+        #     effect=effect,
+        #     transition_type='wipe',
+        #     params={
+        #         'style':WipeStyle.CLOCK,
+        #         'duration': 0.5,
+        #
+        #     }
+        # )
+        # timeline.add_effect(0, effect,
+        #                     start_time=2,
+        #                     duration=5)
         # timeline.add_effect(0, effect, start_time=2.0, duration=5)
 
         # effect.init_transition(PageTurnTransition(
@@ -360,7 +373,7 @@ def main():
         #     ease=True  # Use easing for smoother animation
         # ))
 
-        # effect = PlainEffect(start_time=0.0, duration=5.0)
+        effect = PlainEffect(start_time=0.0, duration=5.0)
 
         # effect.init_transition(WipeTransition(
         #     direction=TransitionDirection.TOP,  # or TOP for vertical curtains
@@ -380,22 +393,22 @@ def main():
         #     blur_amount=0.0  # Motion blur amount (0.0 to 5.0)
         # ))
 
-        effect = TransitionFactory.apply_transition(
-            effect=effect,
-            transition_type='curtain',
-            params={
-                'duration': 0.8,
-
-            }
-        )
-
-        timeline.add_effect(0, effect,
-                          start_time=0.0,
-                          duration=5.0)
+        # effect = TransitionFactory.apply_transition(
+        #                     effect=effect,
+        #                     transition_type='dolly_zoom',
+        #                     params={
+        #                         'duration': 0.8,
+        #                         'mode': DollyMode.RESET
+        #                     }
+        #                 )
+        #
+        # timeline.add_effect(0, effect,
+        #                   start_time=0.0,
+        #                   duration=5.0)
 
           
         # # Add split screen effect
-        # split_effect = SplitScreenEffect(
+        # effect = SplitScreenEffect(
         #     second_media_path=v_path,  # Path to your second video
         #     start_time=1.0,
         #     is_video=True,
@@ -406,27 +419,45 @@ def main():
         #     corner_radius=15,
         #     pan_amplitude=5,
         #     zoom_speed=0.0012,
-        #     zoom_factor=1.2,
+        #     zoom_factor=1,
         #     inverse = True  # second video will be on top
         # )
-        # timeline.add_effect(0, split_effect, start_time=1.0, duration=5.0)
+        # effect = TransitionFactory.apply_transition(
+        #     effect=effect,
+        #     transition_type='wipe',
+        #     params={
+        #         'style': WipeStyle.CLOCK,
+        #         'duration': 0.5,
         #
-        #
-        # # # Example 1: Square frame effect with single video
-        # square_effect1 = SquareFrameEffect(
-        #     start_time=1.0,
-        #     duration=5.0,
-        #     padding_percent=5,
-        #     is_video=False,
-        #     media_path=i_path,
-        #     corner_radius=5,
-        #     pan_amplitude=10,
-        #     zoom_factor=1.2,
-        #     zoom_speed=0.0012,
-        #     background_opacity=0.3,
-        #     height_percent=70  # This will make the frame 60% of the screen height
+        #     }
         # )
-        # timeline.add_effect(0, square_effect1, start_time=1.0, duration=5.0)
+        # timeline.add_effect(0, effect, start_time=1.0, duration=5.0)
+
+
+        # # # Example 1: Square frame effect with single video
+        square_effect1 = SquareFrameEffect(
+            start_time=1.0,
+            duration=5.0,
+            padding_percent=5,
+            is_video=False,
+            media_path=i_path,
+            corner_radius=5,
+            pan_amplitude=5,
+            zoom_factor=1.0,
+            zoom_speed=0.0012,
+            background_opacity=0.3,
+            height_percent=70  # This will make the frame 60% of the screen height
+        )
+        square_effect1 = TransitionFactory.apply_transition(
+            effect=square_effect1,
+            transition_type='wipe',
+            params={
+                'style': WipeStyle.CLOCK,
+                'duration': 0.5,
+
+            }
+        )
+        timeline.add_effect(0, square_effect1, start_time=1.0, duration=5.0)
 
 
 
@@ -551,12 +582,12 @@ def main():
         # image_effect = ImageOverlay("overlay.png", x=100, y=100)
         # timeline.add_effect(0, image_effect, start_time=1.0, duration=2.0)  # Show overlay from 1s to 3s
         #
-        audio_manager.extract_audio_from_video(str(video_path))
+        # audio_manager.extract_audio_from_video(str(video_path))
 
         # # Add additional audio tracks
         # audio_manager.add_audio("background_music.mp3", start_time=0)
-        audio_manager.add_audio(os.path.join(assets_dir, "w.wav"), start_time=2.5, duration=1.0,   volume=0.5,
-                    loop=True)
+        # audio_manager.add_audio(os.path.join(assets_dir, "w.wav"), start_time=2.5, duration=1.0,   volume=0.5,
+        #             loop=True)
         #
         # # Mix audio
         # audio_manager.mix_audio(video_duration=video_proc.duration)  # Use duration in seconds

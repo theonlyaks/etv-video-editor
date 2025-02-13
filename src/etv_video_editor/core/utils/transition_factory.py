@@ -12,7 +12,7 @@ class TransitionFactory:
                  TransitionDirection.TOP, TransitionDirection.BOTTOM]
     
     WIPE_STYLES = [WipeStyle.CLOCK, WipeStyle.LINEAR, WipeStyle.RADIAL, 
-                   WipeStyle.CURTAIN, WipeStyle.CURTAIN]  # Added CURTAIN twice to increase its selection probability
+                   ]  # Added CURTAIN twice to increase its selection probability
     
     ZOOM_STYLES = [ZoomStyle.IN, ZoomStyle.OUT, ZoomStyle.CROSS]
     
@@ -120,8 +120,7 @@ class TransitionFactory:
                 style=WipeStyle.CURTAIN,  # Always CURTAIN for this specific transition type
                 blur_edge=params.get('blur_edge', True),
                 blur_amount=params.get('blur_amount', 5.0),
-                reverse=params.get('reverse', True),
-                curtain_curve=params.get('curtain_curve', 0)
+                reverse=params.get('reverse', False),
             )
         }
         

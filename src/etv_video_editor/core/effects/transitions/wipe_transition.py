@@ -7,13 +7,12 @@ class WipeStyle(Enum):
     CLOCK = "clock"
     LINEAR = "linear"
     RADIAL = "radial"
-    CURTAIN = "curtain"    # New curtain style
 
 class WipeTransition(BaseTransition):
     def __init__(self, direction: TransitionDirection = TransitionDirection.RIGHT, 
                  duration: float = 0.5, style: WipeStyle = WipeStyle.CLOCK,
                  blur_edge: bool = True, blur_amount: float = 5.0,
-                 reverse: bool = False, curtain_curve: float = 0.3):  # Added curtain_curve parameter
+                 reverse: bool = False):
         super().__init__(direction, duration)
         self.style = style
         self.blur_edge = blur_edge
@@ -21,7 +20,6 @@ class WipeTransition(BaseTransition):
         self.reverse = reverse
         self.cached_mask = None
         self.last_shape = None
-        self.curtain_curve = max(0.0, min(0.5, curtain_curve))  # Control curtain curve amount
         
     def _create_clock_mask(self, height: int, width: int, progress: float) -> np.ndarray:
         """Create circular clock wipe mask"""
@@ -47,19 +45,19 @@ class WipeTransition(BaseTransition):
         if self.direction in [TransitionDirection.LEFT, TransitionDirection.RIGHT]:
             position = int(width * progress)
             if self.direction == TransitionDirection.LEFT:
-                position = width - position if not self.reverse else position
-                mask[:, :position] = 1
+                mask[:, :position] = 1 if self.reverse else 0
+                mask[:, position:] = 0 if self.reverse else 1
             else:
-                position = position if not self.reverse else width - position
-                mask[:, -position:] = 1
+                mask[:, :position] = 0 if self.reverse else 1
+                mask[:, position:] = 1 if self.reverse else 0
         else:
             position = int(height * progress)
             if self.direction == TransitionDirection.TOP:
-                position = height - position if not self.reverse else position
-                mask[:position, :] = 1
+                mask[:position, :] = 1 if self.reverse else 0
+                mask[position:, :] = 0 if self.reverse else 1
             else:
-                position = position if not self.reverse else height - position
-                mask[-position:, :] = 1
+                mask[:position, :] = 0 if self.reverse else 1
+                mask[position:, :] = 1 if self.reverse else 0
                 
         return mask
         
@@ -74,59 +72,11 @@ class WipeTransition(BaseTransition):
         
         # Create radial mask
         if self.reverse:
-            mask = distances <= (max_distance * (1 - progress))
+            mask = distances >= (max_distance * progress)
         else:
             mask = distances <= (max_distance * progress)
             
         return mask.astype(np.float32)
-
-    def _create_curtain_mask(self, height: int, width: int, progress: float) -> np.ndarray:
-        """Create curtain-style wipe mask"""
-        mask = np.zeros((height, width), dtype=np.float32)
-        
-        if self.direction in [TransitionDirection.LEFT, TransitionDirection.RIGHT]:
-            # Horizontal curtains (opening from center to sides)
-            center_x = width // 2
-            curtain_width = int(width * progress / 2)
-            
-            # Create curved edges using sine function
-            y_coords = np.arange(height)
-            curve = np.sin(y_coords * np.pi / height) * self.curtain_curve * curtain_width
-            
-            for y in range(height):
-                curve_offset = int(curve[y])
-                if self.reverse:
-                    # Close curtains (move from sides to center)
-                    left_edge = center_x - curtain_width + curve_offset
-                    right_edge = center_x + curtain_width - curve_offset
-                    mask[y, left_edge:right_edge] = 1.0
-                else:
-                    # Open curtains (move from center to sides)
-                    mask[y, :center_x-curtain_width-curve_offset] = 1.0
-                    mask[y, center_x+curtain_width+curve_offset:] = 1.0
-                    
-        else:  # TOP or BOTTOM
-            # Vertical curtains (opening from center to top/bottom)
-            center_y = height // 2
-            curtain_height = int(height * progress / 2)
-            
-            # Create curved edges using sine function
-            x_coords = np.arange(width)
-            curve = np.sin(x_coords * np.pi / width) * self.curtain_curve * curtain_height
-            
-            for x in range(width):
-                curve_offset = int(curve[x])
-                if self.reverse:
-                    # Close curtains (move from top/bottom to center)
-                    top_edge = center_y - curtain_height + curve_offset
-                    bottom_edge = center_y + curtain_height - curve_offset
-                    mask[top_edge:bottom_edge, x] = 1.0
-                else:
-                    # Open curtains (move from center to top/bottom)
-                    mask[:center_y-curtain_height-curve_offset, x] = 1.0
-                    mask[center_y+curtain_height+curve_offset:, x] = 1.0
-        
-        return mask
 
     def _apply_edge_blur(self, mask: np.ndarray) -> np.ndarray:
         """Apply blur to mask edges"""
@@ -138,20 +88,22 @@ class WipeTransition(BaseTransition):
         if previous_frame is None:
             return current_frame
             
+        # Scale progress based on duration
+        # For example, if duration is 2 seconds, progress should move twice as slow
+        scaled_progress = progress / self.duration if self.duration > 0 else progress
+        
         # Ensure progress stays within valid range
-        progress = max(0.001, min(1.0, progress))
+        scaled_progress = max(0.001, min(1.0, scaled_progress))
         
         height, width = current_frame.shape[:2]
         
         # Create appropriate mask based on style
         if self.style == WipeStyle.CLOCK:
-            mask = self._create_clock_mask(height, width, progress)
+            mask = self._create_clock_mask(height, width, scaled_progress)
         elif self.style == WipeStyle.LINEAR:
-            mask = self._create_linear_mask(height, width, progress)
-        elif self.style == WipeStyle.CURTAIN:
-            mask = self._create_curtain_mask(height, width, progress)
+            mask = self._create_linear_mask(height, width, scaled_progress)
         else:  # RADIAL
-            mask = self._create_radial_mask(height, width, progress)
+            mask = self._create_radial_mask(height, width, scaled_progress)
             
         # Apply edge blur if enabled
         mask = self._apply_edge_blur(mask)

@@ -57,10 +57,12 @@ class FullScreenEffect(BaseEffect, TransitionMixin):
         
         # Calculate progressive zoom based on frame number
         time_factor = frame_number / 30.0  # Convert frames to seconds (assuming 30 fps)
-        additional_zoom = time_factor * zoom_speed
         
-        # Allow for more significant zoom by removing the strict limit
-        return base_zoom + additional_zoom
+        # Apply zoom speed if it's not 0
+        if zoom_speed != 0:
+            additional_zoom = time_factor * zoom_speed
+            return base_zoom + additional_zoom
+        return base_zoom
 
     def _apply_zoom_and_pan(self, frame: np.ndarray, target_width: int, target_height: int, 
                            pan_offset: int, frame_number: int) -> np.ndarray:
@@ -71,24 +73,43 @@ class FullScreenEffect(BaseEffect, TransitionMixin):
         zoomed_width = int(target_width * zoom)
         zoomed_height = int(target_height * zoom)
         
-        # Ensure minimum size
-        zoomed_width = max(target_width, zoomed_width)
-        zoomed_height = max(target_height, zoomed_height)
+        # Ensure minimum dimensions of 1 pixel
+        zoomed_width = max(1, zoomed_width)
+        zoomed_height = max(1, zoomed_height)
         
         # Resize frame to zoomed size
         zoomed = cv2.resize(frame, (zoomed_width, zoomed_height))
         
-        # Calculate center crop
-        start_x = (zoomed_width - target_width) // 2
-        start_y = (zoomed_height - target_height) // 2
+        # Create a black background frame
+        result = np.zeros((target_height, target_width, frame.shape[2]), dtype=frame.dtype)
         
-        # Apply pan offset to horizontal position
-        start_x += pan_offset
-        
-        # Ensure we don't go out of bounds
-        start_x = max(0, min(start_x, zoomed_width - target_width))
-        
-        return zoomed[start_y:start_y + target_height, start_x:start_x + target_width]
+        # Calculate center crop/padding
+        if zoom < 1.0:
+            # Calculate padding for smaller zoom
+            pad_x = (target_width - zoomed_width) // 2
+            pad_y = (target_height - zoomed_height) // 2
+            
+            # Apply pan offset to horizontal padding
+            pad_x += pan_offset
+            
+            # Ensure padding doesn't go out of bounds
+            pad_x = max(0, min(pad_x, target_width - zoomed_width))
+            
+            # Place zoomed frame on black background
+            result[pad_y:pad_y + zoomed_height, pad_x:pad_x + zoomed_width] = zoomed
+            return result
+        else:
+            # Original cropping logic for zoom > 1.0
+            start_x = (zoomed_width - target_width) // 2
+            start_y = (zoomed_height - target_height) // 2
+            
+            # Apply pan offset to horizontal position
+            start_x += pan_offset
+            
+            # Ensure we don't go out of bounds
+            start_x = max(0, min(start_x, zoomed_width - target_width))
+            
+            return zoomed[start_y:start_y + target_height, start_x:start_x + target_width]
 
     def apply(self, frame: np.ndarray, frame_number: int) -> np.ndarray:
         fps = 30  # Assuming 30 fps, adjust if needed
