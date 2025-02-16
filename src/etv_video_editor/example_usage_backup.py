@@ -373,7 +373,18 @@ def main():
         #     ease=True  # Use easing for smoother animation
         # ))
 
-        # effect = PlainEffect(start_time=0.0, duration=5.0)
+        effect = PlainEffect(start_time=0.0, duration=5.0)
+
+        effect = TransitionFactory.apply_transition(
+            effect=effect,
+            transition_type='glitch',
+            params={
+                'duration': 0.5,
+
+            }
+        )
+        timeline.add_effect(0, effect, start_time=0.0, duration=5.0)
+
 
         # effect.init_transition(WipeTransition(
         #     direction=TransitionDirection.TOP,  # or TOP for vertical curtains
@@ -408,30 +419,30 @@ def main():
 
 
         # # Add split screen effect
-        effect = SplitScreenEffect(
-            second_media_path=v_path,  # Path to your second video
-            start_time=1.0,
-            is_video=True,
-            duration=5.0,
-            gap_size=10,  # 10 pixel gap between videos
-            gap_color=(0, 0, 0),  # White gap
-            padding=20,  # 20 pixels padding on all sides
-            corner_radius=15,
-            pan_amplitude=5,
-            zoom_speed=0.0012,
-            zoom_factor=1,
-            inverse = True  # second video will be on top
-        )
-        effect = TransitionFactory.apply_transition(
-            effect=effect,
-            transition_type='wipe',
-            params={
-                'style': WipeStyle.CLOCK,
-                'duration': 0.5,
-
-            }
-        )
-        timeline.add_effect(0, effect, start_time=1.0, duration=5.0)
+        # effect = SplitScreenEffect(
+        #     second_media_path=v_path,  # Path to your second video
+        #     start_time=1.0,
+        #     is_video=True,
+        #     duration=5.0,
+        #     gap_size=10,  # 10 pixel gap between videos
+        #     gap_color=(0, 0, 0),  # White gap
+        #     padding=20,  # 20 pixels padding on all sides
+        #     corner_radius=15,
+        #     pan_amplitude=5,
+        #     zoom_speed=0.0012,
+        #     zoom_factor=1,
+        #     inverse = True  # second video will be on top
+        # )
+        # # effect = TransitionFactory.apply_transition(
+        #     effect=effect,
+        #     transition_type='wipe',
+        #     params={
+        #         'style': WipeStyle.CLOCK,
+        #         'duration': 0.5,
+        #
+        #     }
+        # )
+        # timeline.add_effect(0, effect, start_time=1.0, duration=5.0)
 
 
         # # # Example 1: Square frame effect with single video

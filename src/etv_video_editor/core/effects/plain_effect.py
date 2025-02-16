@@ -31,7 +31,7 @@ class PlainEffect(BaseEffect, TransitionMixin):
             frame_number: Current frame number
             
         Returns:
-            The input frame, possibly with transition applied
+            The input frame with transition applied
         """
         fps = 30  # Assuming 30 fps, adjust if needed
         current_time = frame_number / fps
@@ -47,22 +47,12 @@ class PlainEffect(BaseEffect, TransitionMixin):
             
         # Calculate transition progress
         time_since_start = current_time - self.parameters['start_time']
-        time_until_end = self.parameters['start_time'] + self.parameters['duration'] - current_time
-        
         transition_duration = self.transition.duration
         
-        # Apply entrance transition
+        # Apply transition to the original frame
         if time_since_start < transition_duration:
             progress = time_since_start / transition_duration
-            # Use empty frame (black) as previous frame for entrance
-            previous_frame = np.zeros_like(frame)
-            return self.apply_transition(frame, previous_frame, progress)
-            
-        # Apply exit transition
-        # elif time_until_end < transition_duration:
-        #     progress = time_until_end / transition_duration
-        #     # Use empty frame (black) as target frame for exit
-        #     next_frame = np.zeros_like(frame)
-        #     return self.apply_transition(next_frame, frame, progress)
+            # Apply transition on the original frame itself
+            return self.apply_transition(frame, frame, progress)
             
         return frame
