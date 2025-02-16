@@ -36,11 +36,11 @@ OPENAI_API_KEY = "<YOUR_OPENAI_API_KEY>"
 async def get_stock_footage(query: str):
     # Initialize footage system
     footage_manager = FootageManager()
-    
+
     # Add Pexels provider (replace with your API key)
     pexels_provider = PexelsProvider(api_key="bxlmmXqonVXEyyS3xXQnOkz0PFhquLSztmVZTbUDIIpo6rsfUO8jV9z6")
     footage_manager.add_provider("pexels", pexels_provider)
-    
+
     # Get a random video from top 3 results
     video = await footage_manager.get_random_video(
         query=query,
@@ -48,7 +48,7 @@ async def get_stock_footage(query: str):
         size="small",
         top_k=3
     )
-    
+
     if video:
         return video.url
     return None
@@ -60,7 +60,7 @@ async def get_stock_photo(query: str):
     # Add Pexels photo provider
     pexels_provider = PexelsPhotoProvider(api_key=PEXELS_API_KEY)
     photo_manager.add_provider("pexels", pexels_provider)
-    
+
     # Get a random photo from top 3 results
     photo = await photo_manager.get_random_photo(
         query=query,
@@ -68,7 +68,7 @@ async def get_stock_photo(query: str):
         size="large",
         top_k=3
     )
-    
+
     if photo:
         return photo.url
     return None
@@ -76,11 +76,11 @@ async def get_stock_photo(query: str):
 async def generate_ai_image(prompt: str):
     # Initialize generator manager
     gen_manager = GeneratorManager()
-    
+
     # Add DALL-E generator
     dalle_gen = DalleGenerator(api_key=OPENAI_API_KEY)
     gen_manager.add_generator("dalle", dalle_gen)
-    
+
     # Generate image
     images = await gen_manager.generate(
         prompt=prompt,
@@ -88,7 +88,7 @@ async def generate_ai_image(prompt: str):
         size="1024x1024",
         quality="standard"
     )
-    
+
     if images:
         return images[0].url
     return None
@@ -148,14 +148,14 @@ async def test_video_clip(video_path: str, start_time: float, end_time: float, d
             end_time=end_time,
             download_dir=download_dir
         )
-        
+
         if result["status"] == "success":
             print(f"Successfully created clip at: {result['clip_path']}")
             print(f"Clip duration: {result['duration']:.2f} seconds")
             print(f"Total frames: {result['total_frames']}")
         else:
             print(f"Failed to create clip: {result['error']}")
-            
+
         return result
     except Exception as e:
         print(f"Error in video clipping: {e}")
@@ -239,7 +239,7 @@ def main():
             # Test both thumbnail extraction and video clipping
             # thumb_result = asyncio.run(test_thumbnail_extraction(video_path, download_dir))
             # print(f"Thumbnail extraction result: {thumb_result}")
-            
+
             # clip_result = asyncio.run(test_video_clip(video_path, 1.0, 3.0, download_dir))
             # print(f"Video clipping result: {clip_result}")
 
@@ -373,7 +373,7 @@ def main():
         #     ease=True  # Use easing for smoother animation
         # ))
 
-        effect = PlainEffect(start_time=0.0, duration=5.0)
+        # effect = PlainEffect(start_time=0.0, duration=5.0)
 
         # effect.init_transition(WipeTransition(
         #     direction=TransitionDirection.TOP,  # or TOP for vertical curtains
@@ -406,50 +406,24 @@ def main():
         #                   start_time=0.0,
         #                   duration=5.0)
 
-          
+
         # # Add split screen effect
-        # effect = SplitScreenEffect(
-        #     second_media_path=v_path,  # Path to your second video
-        #     start_time=1.0,
-        #     is_video=True,
-        #     duration=5.0,
-        #     gap_size=10,  # 10 pixel gap between videos
-        #     gap_color=(0, 0, 0),  # White gap
-        #     padding=20,  # 20 pixels padding on all sides
-        #     corner_radius=15,
-        #     pan_amplitude=5,
-        #     zoom_speed=0.0012,
-        #     zoom_factor=1,
-        #     inverse = True  # second video will be on top
-        # )
-        # effect = TransitionFactory.apply_transition(
-        #     effect=effect,
-        #     transition_type='wipe',
-        #     params={
-        #         'style': WipeStyle.CLOCK,
-        #         'duration': 0.5,
-        #
-        #     }
-        # )
-        # timeline.add_effect(0, effect, start_time=1.0, duration=5.0)
-
-
-        # # # Example 1: Square frame effect with single video
-        square_effect1 = SquareFrameEffect(
+        effect = SplitScreenEffect(
+            second_media_path=v_path,  # Path to your second video
             start_time=1.0,
+            is_video=True,
             duration=5.0,
-            padding_percent=5,
-            is_video=False,
-            media_path=i_path,
-            corner_radius=5,
+            gap_size=10,  # 10 pixel gap between videos
+            gap_color=(0, 0, 0),  # White gap
+            padding=20,  # 20 pixels padding on all sides
+            corner_radius=15,
             pan_amplitude=5,
-            zoom_factor=1.0,
             zoom_speed=0.0012,
-            background_opacity=0.3,
-            height_percent=70  # This will make the frame 60% of the screen height
+            zoom_factor=1,
+            inverse = True  # second video will be on top
         )
-        square_effect1 = TransitionFactory.apply_transition(
-            effect=square_effect1,
+        effect = TransitionFactory.apply_transition(
+            effect=effect,
             transition_type='wipe',
             params={
                 'style': WipeStyle.CLOCK,
@@ -457,7 +431,33 @@ def main():
 
             }
         )
-        timeline.add_effect(0, square_effect1, start_time=1.0, duration=5.0)
+        timeline.add_effect(0, effect, start_time=1.0, duration=5.0)
+
+
+        # # # Example 1: Square frame effect with single video
+        # square_effect1 = SquareFrameEffect(
+        #     start_time=1.0,
+        #     duration=5.0,
+        #     padding_percent=5,
+        #     is_video=False,
+        #     media_path=i_path,
+        #     corner_radius=5,
+        #     pan_amplitude=5,
+        #     zoom_factor=1.0,
+        #     zoom_speed=0.0012,
+        #     background_opacity=0.3,
+        #     height_percent=70  # This will make the frame 60% of the screen height
+        # )
+        # square_effect1 = TransitionFactory.apply_transition(
+        #     effect=square_effect1,
+        #     transition_type='wipe',
+        #     params={
+        #         'style': WipeStyle.CLOCK,
+        #         'duration': 0.5,
+        #
+        #     }
+        # )
+        # timeline.add_effect(0, square_effect1, start_time=1.0, duration=5.0)
 
 
 
@@ -531,21 +531,21 @@ def main():
         #     threshold=0.5,  # Adjust threshold to control sensitivity
         #     min_distance=1.0  # Minimum 1 second between jumps
         # )
-        
+
         # logger.info(f"Found {len(jumps)} significant audio changes")
-        
+
         # # Create zoom effects at each jump point
         # layer = timeline.add_layer("Audio Jump Zooms")
-        
+
         # for i, (jump_time, magnitude) in enumerate(jumps, 1):
         #     # Normalize magnitude to use as zoom intensity (between 1.2 and 2.0)
         #     zoom_intensity = 1.2 + min(0.8, magnitude)
-            
+
         #     # Create zoom effect
         #     zoom_effect = ZoomEffect(max_zoom=zoom_intensity)
-            
+
         #     # Add effect starting at the jump time, lasting 1 second
-        #     timeline.add_effect(0, zoom_effect, 
+        #     timeline.add_effect(0, zoom_effect,
         #                       start_time=jump_time,
         #                       duration=1.0,
         #                       parameters={
@@ -593,7 +593,7 @@ def main():
         # audio_manager.mix_audio(video_duration=video_proc.duration)  # Use duration in seconds
 
         # Add animated image overlay
-      
+
         # Output settings
         output_settings = {
             'codec': 'libx264',
@@ -602,8 +602,8 @@ def main():
             'crf': 17,  # Lower value = higher quality (17-28 is good range)
             'preset': 'slow',
             'audio_bitrate': '320k'
-        }   
-        
+        }
+
         # Process video with AudioManager
         video_proc.process_video(
             output_path="final_output.mp4",

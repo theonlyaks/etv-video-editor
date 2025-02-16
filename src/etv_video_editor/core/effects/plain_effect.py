@@ -59,10 +59,10 @@ class PlainEffect(BaseEffect, TransitionMixin):
             return self.apply_transition(frame, previous_frame, progress)
             
         # Apply exit transition
-        elif time_until_end < transition_duration:
-            progress = time_until_end / transition_duration
-            # Use empty frame (black) as target frame for exit
-            next_frame = np.zeros_like(frame)
-            return self.apply_transition(next_frame, frame, progress)
+        # elif time_until_end < transition_duration:
+        #     progress = time_until_end / transition_duration
+        #     # Use empty frame (black) as target frame for exit
+        #     next_frame = np.zeros_like(frame)
+        #     return self.apply_transition(next_frame, frame, progress)
             
         return frame

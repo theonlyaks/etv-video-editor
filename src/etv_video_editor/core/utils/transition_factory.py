@@ -117,7 +117,7 @@ class TransitionFactory:
             'curtain': lambda: WipeTransition(
                 direction=params.get('direction', random.choice(TransitionFactory.DIRECTIONS)),
                 duration=duration,
-                style=WipeStyle.CURTAIN,  # Always CURTAIN for this specific transition type
+                style=WipeStyle.CLOCK,  # Always CURTAIN for this specific transition type
                 blur_edge=params.get('blur_edge', True),
                 blur_amount=params.get('blur_amount', 5.0),
                 reverse=params.get('reverse', False),

@@ -190,8 +190,8 @@ class SplitScreenEffect(BaseEffect, TransitionMixin):
         # Apply transitions
         if time_since_start < transition_duration:
             processed_frame = self.apply_transition(processed_frame, frame, transition_in_progress)
-        elif time_until_end < transition_duration:
-            processed_frame = self.apply_transition(processed_frame, frame, transition_out_progress)
+        # elif time_until_end < transition_duration:
+        #     processed_frame = self.apply_transition(processed_frame, frame, transition_out_progress)
             
         return processed_frame
 
