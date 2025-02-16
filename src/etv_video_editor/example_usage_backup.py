@@ -377,10 +377,9 @@ def main():
 
         effect = TransitionFactory.apply_transition(
             effect=effect,
-            transition_type='glitch',
+            transition_type='light_leak',
             params={
-                'duration': 0.5,
-
+                 'duration':0.3
             }
         )
         timeline.add_effect(0, effect, start_time=0.0, duration=5.0)

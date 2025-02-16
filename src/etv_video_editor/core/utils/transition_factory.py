@@ -24,6 +24,17 @@ class TransitionFactory:
     
     DOLLY_MODES = [DollyMode.PUSH_IN, DollyMode.PULL_OUT, DollyMode.OPPOSING, 
                    DollyMode.RESET]
+                   
+    FLASH_PATTERNS = ['quick', 'pulse', 'stutter']  # Add this new constant
+
+    # Add comfortable flash colors
+    COMFORT_COLORS = [
+        (255, 244, 224),  # Warm soft white
+        (255, 236, 209),  # Peach light
+        (242, 247, 255),  # Cool soft white
+        (255, 241, 230),  # Rose gold
+        (240, 255, 240),  # Mint hint
+    ]
 
     @staticmethod
     def create_transition(transition_type: str, params: dict = None):
@@ -58,10 +69,10 @@ class TransitionFactory:
             'light_leak': lambda: LightLeakTransition(
                 direction=params.get('direction', random.choice(TransitionFactory.DIRECTIONS)),
                 duration=duration,
-                color=params.get('color', (255, 200, 100)),
-                intensity=params.get('intensity', 0.8),
-                blur_amount=params.get('blur_amount', 150),
-                glow_size=params.get('glow_size', 0.3)
+                color=params.get('color', random.choice(TransitionFactory.COMFORT_COLORS)),  # Use comfort colors
+                intensity=params.get('intensity', 0.85),  # Slightly reduced intensity for comfort
+                flash_count=params.get('flash_count', 1),
+                flash_pattern=params.get('flash_pattern', 'pulse')
             ),
             
             'ripple': lambda: RippleTransition(
