@@ -42,17 +42,22 @@ class PhotoManager:
             
         available_providers = list(results.keys())
         if not provider and available_providers:
-            provider = random.choice(available_providers)
+            provider = available_providers[0]  # Use first provider instead of random
+            # Comment out random selection
+            # provider = random.choice(available_providers)
             
         provider_results = results.get(provider, [])
         if not provider_results:
             return None
             
-        top_photos = provider_results[:top_k]
-        if not top_photos:
-            return None
+        # Get first photo instead of random
+        chosen_photo = provider_results[0]
+        # Comment out random selection
+        # top_photos = provider_results[:top_k]
+        # if not top_photos:
+        #     return None
+        # chosen_photo = random.choice(top_photos)
             
-        chosen_photo = random.choice(top_photos)
         return await self.get_by_id(provider, chosen_photo.id)
 
     async def get_photo(self, 

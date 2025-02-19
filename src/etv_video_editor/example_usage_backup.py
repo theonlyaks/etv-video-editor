@@ -104,19 +104,20 @@ async def generate_ai_image(prompt: str, provider: str = "stable_diffusion"):
 
 async def test_assets():
     # Test video footage
-    # video_url = await get_stock_footage("man playing golf")
-    # print(f"Stock video URL: {video_url}")
+    video_url = await get_stock_footage("sticky catastrophe rescue efforts")
+    print(f"Stock video URL: {video_url}")
+    exit()
     # if video_url:
     #     video_path = await download_asset(video_url)
     #     print(f"Downloaded video to: {video_path}")
 
     # Test photo
-    photo_url = await get_stock_photo("paris")
-    print(f"Stock photo URL: {photo_url}")
-    if photo_url:
-        photo_path = await download_asset(photo_url)
-        print(f"Downloaded photo to: {photo_path}")
-        return photo_path
+    # photo_url = await get_stock_photo("paris")
+    # print(f"Stock photo URL: {photo_url}")
+    # if photo_url:
+    #     photo_path = await download_asset(photo_url)
+    #     print(f"Downloaded photo to: {photo_path}")
+    #     return photo_path
 
     # return None
     # Test AI image generation

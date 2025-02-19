@@ -32,41 +32,32 @@ class FootageManager:
                              top_k: int = 3,
                              **kwargs) -> Optional[VideoFootage]:
         """
-        Search for videos and return a random one from top results.
-        
-        Args:
-            query: Search query
-            provider: Specific provider to use (optional)
-            top_k: Number of top results to choose from
-            **kwargs: Additional search parameters
-        
-        Returns:
-            VideoFootage object or None if no results found
+        Search for videos and return the first result (previously random).
         """
-        # Ensure we get enough results to choose from
-        kwargs['per_page'] = max(kwargs.get('per_page', top_k), top_k)
-        
         # Search for videos
         results = await self.search(query, provider, **kwargs)
         
         if not results:
             return None
             
-        # If provider not specified, randomly choose from all providers
+        # If provider not specified, use first provider
         available_providers = list(results.keys())
         if not provider and available_providers:
-            provider = random.choice(available_providers)
+            provider = available_providers[0]  # Use first provider instead of random
+            # Comment out random selection
+            # provider = random.choice(available_providers)
             
         provider_results = results.get(provider, [])
         if not provider_results:
             return None
             
-        # Get top_k results and choose random one
-        top_videos = provider_results[:top_k]
-        if not top_videos:
-            return None
-            
-        chosen_video = random.choice(top_videos)
+        # Get first video instead of random
+        chosen_video = provider_results[0]
+        # Comment out random selection
+        # top_videos = provider_results[:top_k]
+        # if not top_videos:
+        #     return None
+        # chosen_video = random.choice(top_videos)
         
         # Get full video details using ID
         return await self.get_by_id(provider, chosen_video.id)

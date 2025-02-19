@@ -12,10 +12,9 @@ class PexelsProvider(FootageProvider):
             params = {
                 "query": query,
                 "page": kwargs.get("page", 1),
-                "per_page": kwargs.get("per_page", 15),
+                "per_page": kwargs.get("per_page", 2),
                 "orientation": kwargs.get("orientation"),
                 "size": kwargs.get("size"),
-                "locale": kwargs.get("locale")
             }
             params = {k: v for k, v in params.items() if v is not None}
             

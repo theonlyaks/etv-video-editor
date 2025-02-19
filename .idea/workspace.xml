@@ -5,11 +5,9 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="9c39c5ea-93f0-46cf-b3a7-cdf6bcadd838" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/etv_video_editor/core/photo_gen/__init__.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/core/photo_gen/__init__.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/etv_video_editor/core/photo_gen/base.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/core/photo_gen/base.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/etv_video_editor/core/photo_gen/providers/__init__.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/core/photo_gen/providers/__init__.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/etv_video_editor/core/utils/download.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/core/utils/download.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/etv_video_editor/core/footage/manager.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/core/footage/manager.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/etv_video_editor/core/footage/pexels.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/core/footage/pexels.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/etv_video_editor/core/photos/manager.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/core/photos/manager.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/etv_video_editor/example_usage_backup.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/example_usage_backup.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
