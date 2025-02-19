@@ -8,6 +8,7 @@ from core.photos.manager import PhotoManager
 from core.photos.providers.pexels import PexelsPhotoProvider
 from core.photo_gen import GeneratorManager, DalleGenerator  # Updated import path
 from core.utils.download import download_asset
+from etv_video_editor.core.photo_gen import StableDiffusionGenerator
 from etv_video_editor.core.utils.transition_factory import TransitionFactory
 
 import logging
@@ -33,6 +34,8 @@ from etv_video_editor.core.utils.video_clipper import VideoClipper
 
 PEXELS_API_KEY = "bxlmmXqonVXEyyS3xXQnOkz0PFhquLSztmVZTbUDIIpo6rsfUO8jV9z6"  # Replace with your API key
 OPENAI_API_KEY = "<YOUR_OPENAI_API_KEY>"
+STABILITY_API_KEY = "your-stability-api-key-here"  # Add this near other API keys at the top
+
 async def get_stock_footage(query: str):
     # Initialize footage system
     footage_manager = FootageManager()
@@ -73,20 +76,26 @@ async def get_stock_photo(query: str):
         return photo.url
     return None
 
-async def generate_ai_image(prompt: str):
+async def generate_ai_image(prompt: str, provider: str = "stable_diffusion"):
     # Initialize generator manager
     gen_manager = GeneratorManager()
 
     # Add DALL-E generator
-    dalle_gen = DalleGenerator(api_key=OPENAI_API_KEY)
-    gen_manager.add_generator("dalle", dalle_gen)
+    # dalle_gen = DalleGenerator(api_key=OPENAI_API_KEY)
+    # gen_manager.add_generator("dalle", dalle_gen)
 
-    # Generate image
+    # Add Stable Diffusion generator
+    sd_gen = StableDiffusionGenerator(api_key='<YOUR_STABLE_DIFFUSION_API_KEY>')
+    gen_manager.add_generator("stable_diffusion", sd_gen)
+
+    # Generate image with specified provider
     images = await gen_manager.generate(
         prompt=prompt,
-        provider="dalle",
+        provider=provider,
         size="1024x1024",
-        quality="standard"
+        aspect_ratio="16:9",
+        is_url=False  # This will be passed through to download_asset
+        # quality="standard"
     )
 
     if images:
@@ -95,28 +104,28 @@ async def generate_ai_image(prompt: str):
 
 async def test_assets():
     # Test video footage
-    video_url = await get_stock_footage("man playing golf")
-    print(f"Stock video URL: {video_url}")
-    if video_url:
-        video_path = await download_asset(video_url)
-        print(f"Downloaded video to: {video_path}")
+    # video_url = await get_stock_footage("man playing golf")
+    # print(f"Stock video URL: {video_url}")
+    # if video_url:
+    #     video_path = await download_asset(video_url)
+    #     print(f"Downloaded video to: {video_path}")
 
     # Test photo
-    # photo_url = await get_stock_photo("paris")
-    # print(f"Stock photo URL: {photo_url}")
-    # if photo_url:
-    #     photo_path = await download_asset(photo_url)
-    #     print(f"Downloaded photo to: {photo_path}")
-    #     return photo_path
+    photo_url = await get_stock_photo("paris")
+    print(f"Stock photo URL: {photo_url}")
+    if photo_url:
+        photo_path = await download_asset(photo_url)
+        print(f"Downloaded photo to: {photo_path}")
+        return photo_path
 
     # return None
     # Test AI image generation
-    ai_image_url = await generate_ai_image("Generate promotional attractive easy to understand photo for this feature of our video editing saas product. propmt No more choppy edits—our AI seamlessly blends scenes with smooth transitions, ensuring a polished, professional flow that keeps your audience watching. Bacground should be plain white")
+    ai_image_url = await generate_ai_image("Two young boys joyfully batting in a backyard cricket game, sunlit suburban setting, mid-action shot, warm afternoon light, nostalgic style, ultra detailed 4K, shallow depth of field focused on players")
     print(f"Generated AI image URL: {ai_image_url}")
     if ai_image_url:
         ai_image_path = await download_asset(ai_image_url)
         print(f"Downloaded AI image to: {ai_image_path}")
-
+    return None
     return video_path if video_url else None
 
 async def test_thumbnail_extraction(video_path: str, download_dir: str = None):
@@ -194,7 +203,7 @@ def main():
         # Get icon in one line
 
         # Test both video and photo functionality
-        # downloaded_video_path = asyncio.run(test_assets())
+        downloaded_video_path = asyncio.run(test_assets())
         # footage_manager = FootageManager()
         # #
         # # # Add Pexels provider (replace with your API key)
@@ -210,14 +219,19 @@ def main():
         # print(video_path)
         # return
 
-        # gen_manager = GeneratorManager()
+        gen_manager = GeneratorManager()
         # dalle_gen = DalleGenerator(api_key=OPENAI_API_KEY)
         # gen_manager.add_generator("dalle", dalle_gen)
+
+        # sd_gen = StableDiffusionGenerator(api_key='<YOUR_STABLE_DIFFUSION_API_KEY>')
+        # gen_manager.add_generator("stable_diffusion", sd_gen)
         #
         # image_path = asyncio.run(gen_manager.get_image(
-        #     prompt="Generate promotional attractive easy to understand photo...",
-        #     provider="dalle",
+        #     prompt="Two young boys joyfully batting in a backyard cricket game, sunlit suburban setting, mid-action shot, warm afternoon light, nostalgic style, ultra detailed 4K, shallow depth of field focused on players",
+        #     provider="stable_diffusion",
         #     size="1024x1024",
+        #     aspect_ratio="9:16",
+        #     is_url=False,
         #     quality="standard",
         #     download_dir=download_dir
         # ))
@@ -292,22 +306,22 @@ def main():
         #
         # timeline.add_effect(0, dolly_effect, start_time=0.0, duration=1.5)
 
-        # effect = FullScreenEffect(v_path, start_time=2, duration=5,
-        #                             is_video=True, pan_amplitude=5,
-        #                             zoom_factor=1, zoom_speed=0.02,
-        #                           )
-        # effect = TransitionFactory.apply_transition(
-        #     effect=effect,
-        #     transition_type='wipe',
-        #     params={
-        #         'style':WipeStyle.CLOCK,
-        #         'duration': 0.5,
-        #
-        #     }
-        # )
-        # timeline.add_effect(0, effect,
-        #                     start_time=2,
-        #                     duration=5)
+        effect = FullScreenEffect(i_path, start_time=2, duration=5,
+                                    is_video=False, pan_amplitude=0,
+                                    zoom_factor=1, zoom_speed=0.08,
+                                  )
+        effect = TransitionFactory.apply_transition(
+            effect=effect,
+            transition_type='wipe',
+            params={
+                'style':WipeStyle.CLOCK,
+                'duration': 0.5,
+
+            }
+        )
+        timeline.add_effect(0, effect,
+                            start_time=2,
+                            duration=5)
         # timeline.add_effect(0, effect, start_time=2.0, duration=5)
 
         # effect.init_transition(PageTurnTransition(
@@ -373,16 +387,16 @@ def main():
         #     ease=True  # Use easing for smoother animation
         # ))
 
-        effect = PlainEffect(start_time=0.0, duration=5.0)
-
-        effect = TransitionFactory.apply_transition(
-            effect=effect,
-            transition_type='light_leak',
-            params={
-                 'duration':0.3
-            }
-        )
-        timeline.add_effect(0, effect, start_time=0.0, duration=5.0)
+        # effect = PlainEffect(start_time=0.0, duration=5.0)
+        #
+        # effect = TransitionFactory.apply_transition(
+        #     effect=effect,
+        #     transition_type='light_leak',
+        #     params={
+        #          'duration':0.3
+        #     }
+        # )
+        # timeline.add_effect(0, effect, start_time=0.0, duration=5.0)
 
 
         # effect.init_transition(WipeTransition(

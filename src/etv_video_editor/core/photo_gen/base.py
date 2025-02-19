@@ -27,6 +27,7 @@ class ImageGenerator(ABC):
                        size: str = "1024x1024",
                        quality: str = "standard",
                        download_dir: Optional[str] = None,
+                       is_url: bool = True,  # Added is_url parameter
                        **kwargs) -> Optional[str]:
         """
         Generate and download an AI image, returning the local path.
@@ -36,6 +37,7 @@ class ImageGenerator(ABC):
             size: Image size (e.g. "1024x1024")
             quality: Image quality
             download_dir: Directory to download the image to
+            is_url: If True, download from URL; if False, treat as base64 data
             **kwargs: Additional generation parameters
             
         Returns:
@@ -49,6 +51,7 @@ class ImageGenerator(ABC):
         if image and image.url:
             return await download_asset(
                 image.url,
-                download_dir=download_dir
+                download_dir=download_dir,
+                is_url=is_url  # Pass through is_url parameter
             )
         return None
