@@ -33,6 +33,14 @@ class Timeline:
         if self.video_fps is None:
             raise ValueError("Must set FPS before adding effects")
 
+        # Initialize parameters if None
+        if parameters is None:
+            parameters = {}
+            
+        # Inject fps into effect if it has fps attribute
+        if hasattr(effect, 'fps'):
+            effect.fps = self.video_fps
+
         start_frame = self._time_to_frame(start_time)
 
         if end_time is not None:

@@ -15,6 +15,9 @@ class SplitScreenEffect(BaseEffect, TransitionMixin):
         super().__init__()
         self.init_transition(SlideTransition(transition_direction, transition_duration))
         
+        # Initialize fps with a default value, will be overridden by Timeline
+        self.fps = 30.0
+        
         self.is_video = is_video
         if self.is_video:
             self.second_video = cv2.VideoCapture(second_media_path)
@@ -76,8 +79,15 @@ class SplitScreenEffect(BaseEffect, TransitionMixin):
             
         return mask
 
-    def _resize_maintain_ratio(self, frame: np.ndarray, target_width: int, target_height: int) -> np.ndarray:
-        """Resize frame maintaining aspect ratio and center crop to target size"""
+    def _resize_maintain_ratio(self, frame: np.ndarray, target_width: int, target_height: int, crop_top: bool = False) -> np.ndarray:
+        """
+        Resize frame maintaining aspect ratio
+        Args:
+            frame: Input frame
+            target_width: Desired width
+            target_height: Desired height
+            crop_top: If True, crop from 40-90% of frame height
+        """
         h, w = frame.shape[:2]
         target_ratio = target_width / target_height
         current_ratio = w / h
@@ -87,7 +97,7 @@ class SplitScreenEffect(BaseEffect, TransitionMixin):
             new_height = target_height
             new_width = int(target_height * current_ratio)
             resized = cv2.resize(frame, (new_width, new_height))
-            # Crop center
+            # Crop center horizontally
             start_x = (new_width - target_width) // 2
             return resized[:, start_x:start_x + target_width]
         else:
@@ -95,9 +105,33 @@ class SplitScreenEffect(BaseEffect, TransitionMixin):
             new_width = target_width
             new_height = int(target_width / current_ratio)
             resized = cv2.resize(frame, (new_width, new_height))
-            # Crop center
-            start_y = (new_height - target_height) // 2
-            return resized[start_y:start_y + target_height, :]
+            
+            # Crop from specified vertical region if crop_top is True
+            if crop_top:
+                frame_height = resized.shape[0]
+                # Calculate start and end positions (40-90% from bottom)
+                start_y = int(frame_height * 0.1)  # 10% from top (90% from bottom)
+                end_y = int(frame_height * 0.6)    # 60% from top (40% from bottom)
+                crop_height = end_y - start_y
+                
+                # If crop height is larger than target, adjust it
+                if crop_height > target_height:
+                    # Center the crop within the 40-90% region
+                    middle_y = (start_y + end_y) // 2
+                    start_y = middle_y - (target_height // 2)
+                    end_y = start_y + target_height
+                else:
+                    # If crop height is smaller, center it in target
+                    pad_top = (target_height - crop_height) // 2
+                    result = np.zeros((target_height, target_width, 3), dtype=frame.dtype)
+                    result[pad_top:pad_top + crop_height, :] = resized[start_y:end_y, :]
+                    return result
+                
+                return resized[start_y:end_y, :]
+            else:
+                # Standard center crop for second frame
+                start_y = (new_height - target_height) // 2
+                return resized[start_y:start_y + target_height, :]
 
     def _calculate_pan_offset(self, frame_number: int) -> int:
         """Calculate horizontal pan offset based on frame number"""
@@ -108,14 +142,22 @@ class SplitScreenEffect(BaseEffect, TransitionMixin):
 
     def _calculate_dynamic_zoom(self, frame_number: int) -> float:
         """Calculate progressive zoom factor"""
-        base_zoom = max(0.1, self.parameters['zoom_factor'])  # Ensure minimum zoom of 0.1
+        base_zoom = max(0.1, self.parameters['zoom_factor'])
         zoom_speed = self.parameters['zoom_speed']
         
         if zoom_speed == 0:
             return base_zoom
             
-        additional_zoom = frame_number * zoom_speed
-        return base_zoom + additional_zoom  # Remove the upper limit to allow continuous zoom
+        # Calculate frames since effect start
+        effect_start_frame = int(self.parameters['start_time'] * self.fps)
+        frames_since_start = frame_number - effect_start_frame
+        
+        # Only apply zoom after effect starts
+        if frames_since_start <= 0:
+            return base_zoom
+            
+        additional_zoom = frames_since_start * zoom_speed
+        return base_zoom + additional_zoom
 
     def _apply_zoom_and_pan(self, frame: np.ndarray, target_width: int, target_height: int, pan_offset: int, frame_number: int) -> np.ndarray:
         """Apply zoom and pan effect to the frame"""
@@ -168,8 +210,7 @@ class SplitScreenEffect(BaseEffect, TransitionMixin):
             return zoomed[start_y:start_y + target_height, start_x:start_x + target_width]
 
     def apply(self, frame: np.ndarray, frame_number: int) -> np.ndarray:
-        fps = 30  # Assuming 30 fps, adjust if needed
-        current_time = frame_number / fps
+        current_time = frame_number / self.fps  # Use self.fps instead of hardcoded value
         
         # Return original frame if outside effect time range
         if current_time < self.parameters['start_time'] or \
@@ -228,9 +269,9 @@ class SplitScreenEffect(BaseEffect, TransitionMixin):
         half_height = usable_height // 2
         
         # Resize both frames maintaining aspect ratio
-        first_frame = self._resize_maintain_ratio(frame, usable_width, half_height)
+        first_frame = self._resize_maintain_ratio(frame, usable_width, half_height, crop_top=True)  # Original video takes top portion
         if self.is_video:
-            second_frame = self._resize_maintain_ratio(second_frame, usable_width, half_height)
+            second_frame = self._resize_maintain_ratio(second_frame, usable_width, half_height)  # Second video stays centered
         else:
             second_frame = self._resize_maintain_ratio(second_frame, usable_width, half_height)
             second_frame = self._apply_zoom_and_pan(second_frame, usable_width, half_height, pan_offset, frame_number)

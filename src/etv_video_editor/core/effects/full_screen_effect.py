@@ -12,6 +12,10 @@ class FullScreenEffect(BaseEffect, TransitionMixin):
                  transition_duration: float = 0.5):
         super().__init__()
         self.init_transition(SlideTransition(transition_direction, transition_duration))
+        
+        # Initialize fps with a default value, will be overridden by Timeline
+        self.fps = 30.0
+        
         self.media_path = media_path
         self.is_video = is_video
         
@@ -52,17 +56,22 @@ class FullScreenEffect(BaseEffect, TransitionMixin):
 
     def _calculate_dynamic_zoom(self, frame_number: int) -> float:
         """Calculate progressive zoom factor based on frame number"""
-        base_zoom = self.parameters['zoom_factor']
+        base_zoom = max(0.1, self.parameters['zoom_factor'])
         zoom_speed = self.parameters['zoom_speed']
         
-        # Calculate progressive zoom based on frame number
-        time_factor = frame_number / 30.0  # Convert frames to seconds (assuming 30 fps)
+        if zoom_speed == 0:
+            return base_zoom
+            
+        # Calculate frames since effect start
+        effect_start_frame = int(self.parameters['start_time'] * self.fps)
+        frames_since_start = frame_number - effect_start_frame
         
-        # Apply zoom speed if it's not 0
-        if zoom_speed != 0:
-            additional_zoom = time_factor * zoom_speed
-            return base_zoom + additional_zoom
-        return base_zoom
+        # Only apply zoom after effect starts
+        if frames_since_start <= 0:
+            return base_zoom
+            
+        additional_zoom = frames_since_start * zoom_speed
+        return base_zoom + additional_zoom
 
     def _apply_zoom_and_pan(self, frame: np.ndarray, target_width: int, target_height: int, 
                            pan_offset: int, frame_number: int) -> np.ndarray:
@@ -112,8 +121,7 @@ class FullScreenEffect(BaseEffect, TransitionMixin):
             return zoomed[start_y:start_y + target_height, start_x:start_x + target_width]
 
     def apply(self, frame: np.ndarray, frame_number: int) -> np.ndarray:
-        fps = 30  # Assuming 30 fps, adjust if needed
-        current_time = frame_number / fps
+        current_time = frame_number / self.fps  # Use self.fps instead of hardcoded value
         
         if current_time < self.parameters['start_time'] or \
            current_time > self.parameters['start_time'] + self.parameters['duration']:
