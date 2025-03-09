@@ -5,11 +5,8 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="9c39c5ea-93f0-46cf-b3a7-cdf6bcadd838" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/assets/example.json" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/etv_video_editor/core/effects/full_screen_effect.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/core/effects/full_screen_effect.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/etv_video_editor/core/effects/split_screen_effect.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/core/effects/split_screen_effect.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/etv_video_editor/core/effects/square_frame_effect.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/core/effects/square_frame_effect.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/etv_video_editor/core/timeline.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/core/timeline.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/etv_video_editor/example_usage_backup.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/example_usage_backup.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -57,6 +54,7 @@
       <recent name="C:\Users\dream\PycharmProjects\etv-video-editor\src\core" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
+      <recent name="C:\Users\dream\PycharmProjects\etv-video-editor\assets" />
       <recent name="C:\Users\dream\PycharmProjects\etv-video-editor\src\etv-video-editor" />
     </key>
   </component>

@@ -249,7 +249,7 @@ def main():
             assets_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "assets")
             download_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "downloads")
 
-            video_path = os.path.join(assets_dir, "qq.mp4")
+            video_path = os.path.join(assets_dir, "sd1.mp4")
 
             # Test both thumbnail extraction and video clipping
             # thumb_result = asyncio.run(test_thumbnail_extraction(video_path, download_dir))
@@ -480,15 +480,15 @@ def main():
         #
         effect = SplitScreenEffect(
             second_media_path=v_path,  # Path to your second video
-            start_time=1.0,
+            start_time=20.0,
             is_video=True,
-            duration=5.0,
+            duration=5.1,
             gap_size=10,  # 10 pixel gap between videos
             gap_color=(0, 0, 0),  # White gap
             padding=20,  # 20 pixels padding on all sides
             corner_radius=15,
             pan_amplitude=5,
-            zoom_speed=0.02,
+            zoom_speed=0.008,
             zoom_factor=1,
             inverse=True  # second video will be on top
         )
@@ -501,32 +501,32 @@ def main():
 
             }
         )
-        timeline.add_effect(0, effect, start_time=1.0, duration=5.0)
+        timeline.add_effect(0, effect, start_time=20.0, duration=5.1)
 
         # # # Example 1: Square frame effect with single video
-        # square_effect1 = SquareFrameEffect(
-        #     start_time=2.0,
-        #     duration=5.0,
-        #     padding_percent=5,
-        #     is_video=False,
-        #     media_path=i_path,
-        #     corner_radius=5,
-        #     pan_amplitude=5,
-        #     zoom_factor=1.0,
-        #     zoom_speed=0.01,
-        #     background_opacity=0.3,
-        #     height_percent=70  # This will make the frame 60% of the screen height
-        # )
-        # square_effect1 = TransitionFactory.apply_transition(
-        #     effect=square_effect1,
-        #     transition_type='wipe',
-        #     params={
-        #         'style': WipeStyle.CLOCK,
-        #         'duration': 0.5,
-        #
-        #     }
-        # )
-        # timeline.add_effect(0, square_effect1, start_time=2.0, duration=5.0)
+        square_effect1 = SquareFrameEffect(
+            start_time=6.0,
+            duration=5.0,
+            padding_percent=5,
+            is_video=False,
+            media_path=i_path,
+            corner_radius=5,
+            pan_amplitude=0,
+            zoom_factor=1.0,
+            zoom_speed=0.002,
+            background_opacity=0.3,
+            height_percent=70  # This will make the frame 60% of the screen height
+        )
+        square_effect1 = TransitionFactory.apply_transition(
+            effect=square_effect1,
+            transition_type='wipe',
+            params={
+                'style': WipeStyle.CLOCK,
+                'duration': 0.5,
+
+            }
+        )
+        timeline.add_effect(0, square_effect1, start_time=6.0, duration=5.0)
         #
         # square_effect2 = SquareFrameEffect(
         #     start_time=8.0,

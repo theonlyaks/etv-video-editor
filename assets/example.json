@@ -1,0 +1,438 @@
+{
+    "duration": 63.599998474121094,
+    "language": "english",
+    "text": "This drone in Ireland delivers food within minutes of leaving the oven. When you order something like coffee or groceries in Dublin, instead of a person bringing it to your door like Blinkit, a drone grabs your order and flies it straight to your house for just 2 euros. But here's the real problem. Drones are loud. Imagine hundreds of them flying over your house all the time, creating the high-pitched whiny buzz sound that everyone hates. So how do we fix that? One possible solution is toroidal propellers. A new design that changes how drone blades generate sound. Instead of the usual straight propellers, it features a unique loop design where the tip of one blade curves back into the other. This closed structure reduces drag from swirling air vortices, enhances propeller stiffness and significantly lowers noise output. Not just this, tests on these toroidal propellers have already shown they can significantly lower noise levels while still keeping drones fast and efficient, with thrust levels comparable to those of traditional designs. Now this has me thinking, if delivery companies start adopting them, we could actually get all the benefits of drone delivery without feeling like we're living inside a giant mosquito swarm.",
+    "words": [
+      {
+        "end": 0.46000000834465027,
+        "start": 0.0,
+        "word": "This"
+      },
+      {
+        "end": 0.7400000095367432,
+        "start": 0.46000000834465027,
+        "word": "drone"
+      },
+      {
+        "end": 0.9599999785423279,
+        "start": 0.7400000095367432,
+        "word": "in"
+      },
+      {
+        "end": 1.2999999523162842,
+        "start": 0.9599999785423279,
+        "word": "Ireland"
+      },
+      {
+        "end": 1.899999976158142,
+        "start": 1.2999999523162842,
+        "word": "delivers"
+      },
+      {
+        "end": 2.2799999713897705,
+        "start": 1.899999976158142,
+        "word": "food"
+      },
+      {
+        "end": 2.559999942779541,
+        "start": 2.2799999713897705,
+        "word": "within"
+      },
+      {
+        "end": 2.9000000953674316,
+        "start": 2.559999942779541,
+        "word": "minutes"
+      },
+      {
+        "end": 3.0999999046325684,
+        "start": 2.9000000953674316,
+        "word": "of"
+      },
+      {
+        "end": 3.299999952316284,
+        "start": 3.0999999046325684,
+        "word": "leaving"
+      },
+      {
+        "end": 3.6600000858306885,
+        "start": 3.299999952316284,
+        "word": "the"
+      },
+      {
+        "end": 3.6600000858306885,
+        "start": 3.6600000858306885,
+        "word": "oven"
+      },
+      {
+        "end": 3.940000057220459,
+        "start": 3.880000114440918,
+        "word": "When"
+      },
+      {
+        "end": 4.400000095367432,
+        "start": 3.940000057220459,
+        "word": "you"
+      },
+      {
+        "end": 4.400000095367432,
+        "start": 4.400000095367432,
+        "word": "order"
+      },
+      {
+        "end": 4.760000228881836,
+        "start": 4.400000095367432,
+        "word": "something"
+      },
+      {
+        "end": 5.019999980926514,
+        "start": 4.760000228881836,
+        "word": "like"
+      },
+      {
+        "end": 5.28000020980835,
+        "start": 5.019999980926514,
+        "word": "coffee"
+      },
+      {
+        "end": 5.5,
+        "start": 5.28000020980835,
+        "word": "or"
+      },
+      {
+        "end": 5.800000190734863,
+        "start": 5.5,
+        "word": "groceries"
+      },
+      {
+        "end": 6.400000095367432,
+        "start": 5.800000190734863,
+        "word": "in"
+      },
+      {
+        "end": 6.400000095367432,
+        "start": 6.400000095367432,
+        "word": "Dublin"
+      },
+      {
+        "end": 6.820000171661377,
+        "start": 6.619999885559082,
+        "word": "instead"
+      },
+      {
+        "end": 7.019999980926514,
+        "start": 6.820000171661377,
+        "word": "of"
+      },
+      {
+        "end": 7.300000190734863,
+        "start": 7.019999980926514,
+        "word": "a"
+      },
+      {
+        "end": 7.460000038146973,
+        "start": 7.300000190734863,
+        "word": "person"
+      },
+      {
+        "end": 7.739999771118164,
+        "start": 7.460000038146973,
+        "word": "bringing"
+      },
+      {
+        "end": 7.940000057220459,
+        "start": 7.739999771118164,
+        "word": "it"
+      },
+      {
+        "end": 7.960000038146973,
+        "start": 7.940000057220459,
+        "word": "to"
+      },
+      {
+        "end": 8.199999809265137,
+        "start": 7.960000038146973,
+        "word": "your"
+      },
+      {
+        "end": 8.399999618530273,
+        "start": 8.199999809265137,
+        "word": "door"
+      },
+      {
+        "end": 8.699999809265137,
+        "start": 8.399999618530273,
+        "word": "like"
+      },
+      {
+        "end": 9.100000381469727,
+        "start": 8.699999809265137,
+        "word": "Blinkit"
+      },
+      {
+        "end": 9.619999885559082,
+        "start": 9.220000267028809,
+        "word": "a"
+      },
+      {
+        "end": 9.619999885559082,
+        "start": 9.619999885559082,
+        "word": "drone"
+      },
+      {
+        "end": 9.979999542236328,
+        "start": 9.619999885559082,
+        "word": "grabs"
+      },
+      {
+        "end": 10.4399995803833,
+        "start": 9.979999542236328,
+        "word": "your"
+      },
+      {
+        "end": 10.4399995803833,
+        "start": 10.4399995803833,
+        "word": "order"
+      },
+      {
+        "end": 10.880000114440918,
+        "start": 10.4399995803833,
+        "word": "and"
+      },
+      {
+        "end": 11.039999961853027,
+        "start": 10.880000114440918,
+        "word": "flies"
+      },
+      {
+        "end": 11.279999732971191,
+        "start": 11.039999961853027,
+        "word": "it"
+      },
+      {
+        "end": 11.460000038146973,
+        "start": 11.279999732971191,
+        "word": "straight"
+      },
+      {
+        "end": 11.579999923706055,
+        "start": 11.460000038146973,
+        "word": "to"
+      },
+      {
+        "end": 12.020000457763672,
+        "start": 11.579999923706055,
+        "word": "your"
+      },
+      {
+        "end": 12.020000457763672,
+        "start": 12.020000457763672,
+        "word": "house"
+      },
+      {
+        "end": 12.359999656677246,
+        "start": 12.020000457763672,
+        "word": "for"
+      },
+      {
+        "end": 12.680000305175781,
+        "start": 12.359999656677246,
+        "word": "just"
+      },
+      {
+        "end": 12.9399995803833,
+        "start": 12.680000305175781,
+        "word": "2"
+      },
+      {
+        "end": 13.199999809265137,
+        "start": 12.9399995803833,
+        "word": "euros"
+      },
+      {
+        "end": 13.520000457763672,
+        "start": 13.39999961853027,
+        "word": "But"
+      },
+      {
+        "end": 13.65999984741211,
+        "start": 13.520000457763672,
+        "word": "here's"
+      },
+      {
+        "end": 13.819999694824219,
+        "start": 13.65999984741211,
+        "word": "the"
+      },
+      {
+        "end": 14.199999809265137,
+        "start": 13.819999694824219,
+        "word": "real"
+      },
+      {
+        "end": 14.34000015258789,
+        "start": 14.199999809265137,
+        "word": "problem"
+      },
+      {
+        "end": 15.0,
+        "start": 15.0,
+        "word": "Drones"
+      },
+      {
+        "end": 15.5600004196167,
+        "start": 15.0,
+        "word": "are"
+      },
+      {
+        "end": 15.960000038146973,
+        "start": 15.5600004196167,
+        "word": "loud"
+      },
+      {
+        "end": 16.479999542236328,
+        "start": 16.459999084472656,
+        "word": "Imagine"
+      },
+      {
+        "end": 16.920000076293945,
+        "start": 16.479999542236328,
+        "word": "hundreds"
+      },
+      {
+        "end": 17.299999237060547,
+        "start": 16.920000076293945,
+        "word": "of"
+      },
+      {
+        "end": 17.299999237060547,
+        "start": 17.299999237060547,
+        "word": "them"
+      },
+      {
+        "end": 17.65999984741211,
+        "start": 17.299999237060547,
+        "word": "flying"
+      },
+      {
+        "end": 17.920000076293945,
+        "start": 17.65999984741211,
+        "word": "over"
+      },
+      {
+        "end": 18.3799991607666,
+        "start": 17.920000076293945,
+        "word": "your"
+      },
+      {
+        "end": 18.3799991607666,
+        "start": 18.3799991607666,
+        "word": "house"
+      },
+      {
+        "end": 18.65999984741211,
+        "start": 18.3799991607666,
+        "word": "all"
+      },
+      {
+        "end": 18.799999237060547,
+        "start": 18.65999984741211,
+        "word": "the"
+      },
+      {
+        "end": 19.020000457763672,
+        "start": 18.799999237060547,
+        "word": "time"
+      },
+      {
+        "end": 19.5,
+        "start": 19.31999969482422,
+        "word": "creating"
+      },
+      {
+        "end": 19.81999969482422,
+        "start": 19.5,
+        "word": "the"
+      },
+      {
+        "end": 20.360000610351562,
+        "start": 19.81999969482422,
+        "word": "high"
+      },
+      {
+        "end": 20.360000610351562,
+        "start": 20.360000610351562,
+        "word": "pitched"
+      },
+      {
+        "end": 20.780000686645508,
+        "start": 20.360000610351562,
+        "word": "whiny"
+      },
+      {
+        "end": 21.059999465942383,
+        "start": 20.780000686645508,
+        "word": "buzz"
+      },
+      {
+        "end": 21.3799991607666,
+        "start": 21.059999465942383,
+        "word": "sound"
+      },
+      {
+        "end": 21.719999313354492,
+        "start": 21.3799991607666,
+        "word": "that"
+      },
+      {
+        "end": 22.059999465942383,
+        "start": 21.719999313354492,
+        "word": "everyone"
+      },
+      {
+        "end": 22.420000076293945,
+        "start": 22.059999465942383,
+        "word": "hates"
+      },
+      {
+        "end": 22.920000076293945,
+        "start": 22.520000457763672,
+        "word": "So"
+      },
+      {
+        "end": 23.079999923706055,
+        "start": 22.920000076293945,
+        "word": "how"
+      },
+      {
+        "end": 23.15999984741211,
+        "start": 23.079999923706055,
+        "word": "do"
+      },
+      {
+        "end": 23.459999084472656,
+        "start": 23.15999984741211,
+        "word": "we"
+      },
+      {
+        "end": 23.5,
+        "start": 23.459999084472656,
+        "word": "fix"
+      },
+      {
+        "end": 23.760000228881836,
+        "start": 23.5,
+        "word": "that"
+      },
+      {
+        "end": 24.200000762939453,
+        "start": 23.920000076293945,
+        "word": "One"
+      },
+      {
+        "end": 24.68000030517578,
+        "start": 38.200000762939453,
+        "word": "possible"
+      }
+    ],
+    "task": "transcribe"
+  }
