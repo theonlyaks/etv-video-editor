@@ -15,16 +15,16 @@ class SubtitleTheme(BaseTheme):
         # Create outline clips if enabled
         clips = self._create_outline_clips(
             text, 
-            self.font_size,
+            self.get_scaled_font_size(),  # Use scaled font size
             position,
             start_time,
             duration
         )
         
-        # Create main text clip
+        # Create main text clip with scaled font size
         main_clip = TextClip(
             text,
-            fontsize=self.font_size,
+            fontsize=self.get_scaled_font_size(),  # Use scaled font size
             color=color,
             font=self.font,
             method='label'

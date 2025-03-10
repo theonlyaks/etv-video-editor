@@ -1,6 +1,7 @@
 import os
 import json
 from etv_video_editor.core.subtitle import SubtitleProcessor
+from moviepy.editor import VideoFileClip
 
 
 def simple_example():
@@ -40,7 +41,7 @@ def custom_styling_example():
     """Example with custom theme styling"""
     # Define paths
     assets_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "assets")
-    video_path = os.path.join(assets_dir, "sd1.mp4")
+    video_path = os.path.join(assets_dir, "q.mp4")
     transcript_path = os.path.join(assets_dir, "example.json")
     output_path = "output_styled.mp4"
 
@@ -49,20 +50,84 @@ def custom_styling_example():
         transcript = json.load(f)
     
     # Customize theme options
+    # for fulls egmnet
     theme_options = {
         'font': 'd.ttf',
         'font_size': 36,
         'default_color': '#FFFFFF',
         'highlight_color': '#FFCC00',
-        'frontend_height': 1036
-    }
-    
+        'frontend_height': 622.2916259765625,
+        'group_size': 3 ,
+        'outline_enabled': True,
+        'outline_color': '#000000',
+        'outline_width': 1
+     }
+        # for background minimal
+
+    #     theme_options = {
+    #     'font': 'd.ttf',
+    #     'font_size': 36,
+    #     'default_color': '#FFFFFF',
+    #     'background_color': '#000000',  # Black background
+    #     'background_opacity': 0.4,      # Semi-transparent
+    #     'frontend_height': 1036,
+    #     'group_size': 3,
+    #     'border_radius': 15,  # Radius in pixels (will be scaled based on video resolution)
+    #     'background_padding': (20, 10)
+    # }
+        # for progressive hihglight
+
+        # theme_options = {
+        #     'font': 'd.ttf',
+        #     'font_size': 36,
+        #     'default_color': '#FFFFFF',
+        #     'background_color': '#000000',  # Black background
+        #     'background_opacity': 0.4,  # Semi-transparent
+        #     'frontend_height': 1036,
+        #     'group_size': 3,
+        #     'border_radius': 15,  # Radius in pixels (will be scaled based on video resolution)
+        #     'background_padding': (20, 10),
+        #     'hidden_opacity': 0.2,  # Control opacity of hidden text (0.0 to 1.0)
+        # }
+        # for progressive
+
+        # theme_options = {
+        #     'font': 'd.ttf',
+        #     'font_size': 36,
+        #     'default_color': '#FFFFFF',
+        #     'background_color': '#000000',  # Black background
+        #     'background_opacity': 0.5,  # Semi-transparent
+        #     'frontend_height': 1036,
+        #     'group_size': 3,
+        #     'border_radius': 15,  # Radius in pixels (will be scaled based on video resolution)
+        #     'background_padding': (20, 10),
+        #     'hidden_opacity': 0.4,  # Control opacity of hidden text (0.0 to 1.0)
+        # }
+
+        # for word highlight
+
+        # theme_options = {
+        #     'font': 'd.ttf',
+        #     'font_size': 36,
+        #     'default_color': '#FFFFFF',
+        #     'background_color': '#000000',  # Black background
+        # 'highlight_color': '#FFFF00',  # Bright white for active word
+        #     'background_opacity': 0.4,  # Semi-transparent
+        #     'frontend_height': 1036,
+        #     'group_size': 3,
+        #     'border_radius': 15,  # Radius in pixels (will be scaled based on video resolution)
+        #     'background_padding': (20, 10),
+        #     'hidden_opacity': 0,
+        #
+        # }
+
     # Add subtitles with custom styling
     SubtitleProcessor.add_subtitle_to_video(
         video_path=video_path,
         output_path=output_path,
         transcript=transcript,
-        y_position=600,
+        y_position=135.14581298828125,
+        mode='multi',  # Use the new progressive mode
         theme_options=theme_options
     )
 
@@ -83,13 +148,11 @@ def background_theme_example():
     theme_options = {
         'font': 'd.ttf',
         'font_size': 30,
-        'default_color': '#FFFFFF',  # Use hex color codes
+        'default_color': '#999999',  # Use hex color codes
         'highlight_color': '#FFCC00',
         'frontend_height': 1036,
         # Background specific options
-        'background_color': '#000000',  # Black background
-        'background_opacity': 0.7,      # Semi-transparent
-        'background_padding': (20, 10)  # Padding around text (horizontal, vertical)
+
     }
     
     # Add subtitles with background theme
@@ -260,13 +323,15 @@ def outline_example():
     with open(transcript_path, 'r') as f:
         transcript = json.load(f)
     
-    # Theme options with outline
+    # Theme options with outline and resolution settings
     theme_options = {
         'font': 'd.ttf',
-        'font_size': 30,
+        'font_size': 40,  # Base font size for 1080p
         'default_color': '#FFFFFF',
         'highlight_color': '#FFCC00',
         'frontend_height': 1036,
+        # Resolution settings
+        'reference_height': 1080,  # Reference height (1080p)
         # Outline options
         'outline_enabled': True,
         'outline_color': '#000000',
@@ -293,7 +358,7 @@ def main():
     # background_theme_example()
     
     # Optional: run custom styling example
-    # custom_styling_example()
+    custom_styling_example()
 
     # Run multi-word example
     # multi_word_example()
@@ -308,7 +373,7 @@ def main():
     # active_highlight_example()
 
     # Run outline example
-    outline_example()
+    # outline_example()
 
 if __name__ == "__main__":
     main()

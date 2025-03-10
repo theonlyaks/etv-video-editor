@@ -84,9 +84,13 @@ class SubtitleProcessor:
         
         # Scale position if needed
         theme_options = theme_options or {}
+        
+        # Automatically add video height to theme options
+        theme_options['video_height'] = self.video.h
+        
         y_position = self._scale_position(y_position, theme_options)
         
-        # Create theme instance
+        # Create theme instance with video dimensions
         theme_class = self._get_theme_class(theme)
         theme_instance = theme_class(**theme_options)
         

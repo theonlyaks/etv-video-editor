@@ -1,10 +1,9 @@
 from typing import Dict, Any, List, Tuple
-from moviepy.editor import VideoClip, CompositeVideoClip, TextClip, ColorClip
+from moviepy.editor import VideoClip, CompositeVideoClip
 
 from .base import BaseMode
 from ..theme.base import BaseTheme
 from ..theme.background import BackgroundTheme
-
 
 class MultiHighlightMode(BaseMode):
     """Mode that displays multiple words with the active word highlighted"""
@@ -50,49 +49,66 @@ class MultiHighlightMode(BaseMode):
                 word = word_data["word"]
                 word_x_offset, _ = word_positions[idx]
                 word_x = center_x + word_x_offset
+                start_time = word_data["start"]
+                end_time = word_data["end"]
                 
-                # Create clips for this word
-                word_clips = self._create_word_clips(
-                    word=word,
-                    word_x=word_x,
-                    word_data=word_data,
-                    group_start=group_start,
-                    group_duration=group_duration
+                # Create inactive clip (for full group duration)
+                inactive_clip = self.theme.render_text(
+                    word,
+                    group_start,
+                    group_duration,
+                    (word_x, self.y_position),
+                    highlighted=False
                 )
-                clips.extend(word_clips)
+                clips.append(inactive_clip)
+                
+                # Create active clip (highlighted, only for word duration)
+                active_clip = self.theme.render_text(
+                    word,
+                    start_time,
+                    end_time - start_time,
+                    (word_x, self.y_position),
+                    highlighted=True
+                )
+                clips.append(active_clip)
         
         return CompositeVideoClip(clips)
 
     def _validate_group_timings(self, group: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-        """Validate and adjust word timings in a group"""
+        """Validate and adjust word timings in a group to prevent overlaps"""
         valid_words = []
-        last_end = 0
         
-        for word_data in group:
+        # First, sort words by start time within the group
+        sorted_group = sorted(group, key=lambda x: (x.get("start", 0), x.get("end", 0)))
+        
+        for i, word_data in enumerate(sorted_group):
             start_time = word_data.get("start", 0)
             end_time = min(word_data.get("end", 0), self.video.duration)
             
             # Skip words beyond video duration
             if start_time >= self.video.duration:
                 continue
-                
-            # Ensure minimum duration and no overlaps
+            
+            # Ensure minimum duration
             if end_time <= start_time:
                 end_time = start_time + self.min_duration
-                
-            # Ensure sequential timing
-            if start_time < last_end:
-                start_time = last_end
-                end_time = start_time + self.min_duration
+            
+            # Adjust end time if it overlaps with next word's start time
+            if i < len(sorted_group) - 1:
+                next_start = sorted_group[i + 1].get("start", 0)
+                if end_time > next_start:
+                    end_time = next_start
+            
+            # Skip if duration becomes too short
+            if end_time - start_time < self.min_duration:
+                continue
             
             # Update word data with validated timings
             valid_word = word_data.copy()
             valid_word["start"] = start_time
             valid_word["end"] = end_time
             valid_words.append(valid_word)
-            
-            last_end = end_time
-            
+        
         return valid_words
 
     def _create_background(self, total_width: float, start_time: float, 
@@ -111,65 +127,25 @@ class MultiHighlightMode(BaseMode):
          
         return bg_clip
 
-    def _create_word_clips(self, word: str, word_x: float, word_data: Dict[str, Any],
-                          group_start: float, group_duration: float) -> List[VideoClip]:
-        """Create all necessary clips for a word (inactive, active, shadow)"""
-        clips = []
-        start_time = word_data["start"]
-        end_time = word_data["end"]
-        word_duration = end_time - start_time
-        
-        # Create inactive (dim) clip
-        inactive = TextClip(
-            word,
-            fontsize=self.theme.font_size,
-            color=self.theme.default_color,
-            font=self.theme.font,
-            method='label'
-        ).set_start(group_start)\
-         .set_duration(group_duration)\
-         .set_position((word_x, self.y_position))
-        
-        # Create active (highlighted) clip
-        active = TextClip(
-            word,
-            fontsize=self.theme.font_size,
-            color=self.theme.highlight_color,
-            font=self.theme.font,
-            method='label'
-        ).set_start(start_time)\
-         .set_duration(word_duration)\
-         .set_position((word_x, self.y_position))
-        
-        clips.append(inactive)
-        clips.append(active)
-        
-        return clips
-        
     def _calculate_word_positions(self, group: List[Dict[str, Any]]) -> Tuple[float, List[Tuple[float, float]]]:
         """Calculate horizontal positions for words in a group"""
         positions = []
         total_width = 0
         
-        # Measure each word's width
+        # Measure each word's width using temporary theme rendering
         for word_data in group:
             word = word_data.get('word', '')
-            
-            # Create temporary clip to measure width
-            temp_clip = TextClip(
-                word,
-                fontsize=self.theme.font_size,
-                font=self.theme.font
-            )
+            temp_clip = self.theme.render_text(word, 0, 1, (0, 0), False)
             width, _ = temp_clip.size
             positions.append((total_width, width))
             
-            # Add word width plus spacing
-            total_width += width + 5  # 5px gap between words
+            # Add word width plus scaled spacing
+            space_width = int(5 * self.theme.scale_factor)
+            total_width += width + space_width
             temp_clip.close()
         
         # Remove the last gap
         if positions:
-            total_width -= 5
+            total_width -= int(5 * self.theme.scale_factor)
             
         return total_width, positions

@@ -28,8 +28,19 @@ class BaseTheme(ABC):
         self.outline_color = options.get('outline_color', 'black')
         self.outline_width = options.get('outline_width', 1)
         
+        # Resolution settings
+        self.reference_height = options.get('reference_height', 1080)  # Reference height for scaling
+        self.video_height = options.get('video_height', 1080)  # Actual video height
+        
+        # Calculate scale factor
+        self.scale_factor = self.video_height / self.reference_height
+        
         # Store all options
         self.options = options
+    
+    def get_scaled_font_size(self) -> int:
+        """Get font size scaled according to video resolution"""
+        return int(self.font_size * self.scale_factor)
     
     @abstractmethod
     def render_text(self, text: str, start_time: float, duration: float, 
@@ -57,20 +68,21 @@ class BaseTheme(ABC):
             
         outline_clips = []
         x, y = position
-        width = self.outline_width
+        # Scale outline width with resolution
+        scaled_width = max(1, int(self.outline_width * self.scale_factor))
         
         # Generate outline positions
         outline_positions = [
-            (-width, -width), (0, -width), (width, -width),
-            (-width,  0),                  (width,  0),
-            (-width,  width), (0,  width), (width,  width)
+            (-scaled_width, -scaled_width), (0, -scaled_width), (scaled_width, -scaled_width),
+            (-scaled_width,  0),                               (scaled_width,  0),
+            (-scaled_width,  scaled_width), (0,  scaled_width), (scaled_width,  scaled_width)
         ]
         
         # Create outline clips
         for offset_x, offset_y in outline_positions:
             outline_clip = TextClip(
                 text,
-                fontsize=fontsize,
+                fontsize=self.get_scaled_font_size(),  # Use scaled font size
                 color=self.outline_color,
                 font=self.font,
                 method='label'
@@ -107,7 +119,7 @@ class SubtitleTheme(BaseTheme):
         # Create text clip
         text_clip = TextClip(
             text,
-            fontsize=self.font_size,
+            fontsize=self.get_scaled_font_size(),  # Use scaled font size
             color=color,
             font=self.font
         ).set_start(start_time).set_duration(duration)
