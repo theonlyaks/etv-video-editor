@@ -1,4 +1,5 @@
 import json
+import os
 from typing import Dict, Any, Optional, Type, Union
 
 from moviepy.editor import VideoFileClip
@@ -10,10 +11,13 @@ from .theme import THEMES
 from .mode import MODES
 
 # Configure ImageMagick
-change_settings({
-    "IMAGEMAGICK_BINARY": r"C:\Program Files\ImageMagick-7.1.1-Q16-HDRI\magick.exe"
-})
-
+# change_settings({
+#     "IMAGEMAGICK_BINARY": r"C:\Program Files\ImageMagick-7.1.1-Q16-HDRI\magick.exe"
+# })
+if os.name == 'nt':
+    change_settings({
+        "IMAGEMAGICK_BINARY": r"C:\Program Files\ImageMagick-7.1.1-Q16-HDRI\magick.exe"
+    })
 
 class SubtitleProcessor:
     """
