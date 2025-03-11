@@ -44,9 +44,7 @@ def custom_styling_example():
     video_path = os.path.join(assets_dir, "q.mp4")
     transcript_path = os.path.join(assets_dir, "example.json")
     output_path = "output_styled.mp4"
-    
-    # Define temp directory
-    temp_dir = os.path.join(os.path.dirname(output_path), "temp")
+    temp_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "temp")
 
     # Load transcript data
     with open(transcript_path, 'r') as f:
@@ -130,9 +128,9 @@ def custom_styling_example():
         output_path=output_path,
         transcript=transcript,
         y_position=135.14581298828125,
+        temp_dir=temp_dir,
         mode='multi',  # Use the new progressive mode
-        theme_options=theme_options,
-        temp_dir=temp_dir  # Pass temp directory
+        theme_options=theme_options
     )
 
 

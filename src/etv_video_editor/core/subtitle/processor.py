@@ -1,6 +1,7 @@
 import json
 import os
 import shutil
+import tempfile  # Added for unique file names
 from typing import Dict, Any, Optional, Type, Union
 
 from moviepy.editor import VideoFileClip
@@ -12,9 +13,6 @@ from .theme import THEMES
 from .mode import MODES
 
 # Configure ImageMagick
-# change_settings({
-#     "IMAGEMAGICK_BINARY": r"C:\Program Files\ImageMagick-7.1.1-Q16-HDRI\magick.exe"
-# })
 if os.name == 'nt':
     change_settings({
         "IMAGEMAGICK_BINARY": r"C:\Program Files\ImageMagick-7.1.1-Q16-HDRI\magick.exe"
@@ -25,12 +23,12 @@ class SubtitleProcessor:
     Unified processor for adding subtitles to videos with flexible mode and theme selection
     """
     
-    def __init__(self, temp_dir: Optional[str] = None, output_path: Optional[str] = None):
+    def __init__(self, temp_dir: str, output_path: Optional[str] = None):
         """
         Initialize the processor
         
         Args:
-            temp_dir: Optional path to temporary directory for MoviePy operations
+            temp_dir: Mandatory path to temporary directory for MoviePy operations
             output_path: Optional path for output video
         """
         self.video = None
@@ -39,7 +37,7 @@ class SubtitleProcessor:
         self.temp_dir = temp_dir  # Store temp_dir path
         
         # Create job-specific temp directory using output filename
-        if temp_dir and output_path:
+        if output_path:
             base_name = os.path.splitext(os.path.basename(output_path))[0]
             self.job_temp_dir = os.path.join(temp_dir, base_name)
             if not os.path.exists(self.job_temp_dir):
@@ -56,10 +54,10 @@ class SubtitleProcessor:
                              output_path: str,
                              transcript: Dict[str, Any],
                              y_position: float,
+                             temp_dir: str,  # Made mandatory
                              mode: str = 'single',
                              theme: str = 'default',
                              theme_options: Optional[Dict[str, Any]] = None,
-                             temp_dir: Optional[str] = None,
                              **kwargs) -> None:
         """
         One-line function to add subtitles to a video
@@ -69,10 +67,10 @@ class SubtitleProcessor:
             output_path: Path for output video 
             transcript: Transcript dictionary with word timing data
             y_position: Vertical position for subtitles
+            temp_dir: Mandatory path to temporary directory for MoviePy operations
             mode: Mode name ('single', etc.)
             theme: Theme name ('default', etc.)
             theme_options: Options for theme customization
-            temp_dir: Optional path to temporary directory for MoviePy operations
             **kwargs: Additional options (codec, bitrate, etc.)
         """
         processor = cls(temp_dir=temp_dir, output_path=output_path)
@@ -110,8 +108,6 @@ class SubtitleProcessor:
         
         # Scale position if needed
         theme_options = theme_options or {}
-        
-        # Automatically add video height to theme options
         theme_options['video_height'] = self.video.h
         
         y_position = self._scale_position(y_position, theme_options)
@@ -137,11 +133,15 @@ class SubtitleProcessor:
         codec = kwargs.get('codec', 'libx264')
         bitrate = kwargs.get('bitrate', '8000k')
         
-        # Save output
+        # Generate unique temp audio file name in temp_dir
+        temp_audio_file = os.path.join(self.temp_dir, f"temp_audio_{os.urandom(4).hex()}.mp3")
+        
+        # Save output with unique temp_audiofile
         self.final_clip.write_videofile(
             output_path,
             codec=codec,
-            bitrate=bitrate
+            bitrate=bitrate,
+            temp_audiofile=temp_audio_file
         )
         
         print(f"Video saved to {output_path}")
