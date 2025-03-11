@@ -1,5 +1,6 @@
 import json
 import os
+import shutil
 from typing import Dict, Any, Optional, Type, Union
 
 from moviepy.editor import VideoFileClip
@@ -24,11 +25,30 @@ class SubtitleProcessor:
     Unified processor for adding subtitles to videos with flexible mode and theme selection
     """
     
-    def __init__(self):
-        """Initialize the processor"""
+    def __init__(self, temp_dir: Optional[str] = None, output_path: Optional[str] = None):
+        """
+        Initialize the processor
+        
+        Args:
+            temp_dir: Optional path to temporary directory for MoviePy operations
+            output_path: Optional path for output video
+        """
         self.video = None
         self.video_path = None
         self.final_clip = None
+        self.temp_dir = temp_dir  # Store temp_dir path
+        
+        # Create job-specific temp directory using output filename
+        if temp_dir and output_path:
+            base_name = os.path.splitext(os.path.basename(output_path))[0]
+            self.job_temp_dir = os.path.join(temp_dir, base_name)
+            if not os.path.exists(self.job_temp_dir):
+                os.makedirs(self.job_temp_dir)
+            change_settings({
+                "TEMP_DIR": self.job_temp_dir,
+            })
+        else:
+            self.job_temp_dir = None
     
     @classmethod
     def add_subtitle_to_video(cls, 
@@ -39,6 +59,7 @@ class SubtitleProcessor:
                              mode: str = 'single',
                              theme: str = 'default',
                              theme_options: Optional[Dict[str, Any]] = None,
+                             temp_dir: Optional[str] = None,
                              **kwargs) -> None:
         """
         One-line function to add subtitles to a video
@@ -51,9 +72,10 @@ class SubtitleProcessor:
             mode: Mode name ('single', etc.)
             theme: Theme name ('default', etc.)
             theme_options: Options for theme customization
+            temp_dir: Optional path to temporary directory for MoviePy operations
             **kwargs: Additional options (codec, bitrate, etc.)
         """
-        processor = cls()
+        processor = cls(temp_dir=temp_dir, output_path=output_path)
         try:
             processor._process_video(
                 video_path=video_path,
@@ -161,11 +183,19 @@ class SubtitleProcessor:
         print(f"Registered theme: {name}")
     
     def close(self):
-        """Clean up resources"""
+        """Clean up resources and job-specific temporary files"""
         if self.video:
             self.video.close()
         if self.final_clip and self.final_clip != self.video:
             self.final_clip.close()
+            
+        # Clean up job-specific temp directory if it exists
+        if self.job_temp_dir and os.path.exists(self.job_temp_dir):
+            try:
+                shutil.rmtree(self.job_temp_dir)
+                print(f"Cleaned up temporary directory: {self.job_temp_dir}")
+            except Exception as e:
+                print(f"Warning: Failed to clean up temporary directory: {e}")
             
     def __enter__(self):
         """Support for context manager"""
