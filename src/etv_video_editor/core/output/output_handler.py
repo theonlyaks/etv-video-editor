@@ -1,7 +1,7 @@
 import os
 import tempfile
 from typing import Optional, Dict
-from moviepy.editor import VideoFileClip, AudioFileClip, CompositeVideoClip
+from moviepy import VideoFileClip, AudioFileClip, CompositeVideoClip
 import shutil
 import time
 

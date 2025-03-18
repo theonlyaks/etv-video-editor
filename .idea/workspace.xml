@@ -6,7 +6,24 @@
   <component name="ChangeListManager">
     <list default="true" id="9c39c5ea-93f0-46cf-b3a7-cdf6bcadd838" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/etv_video_editor/core/subtitle/processor.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/core/subtitle/processor.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/requirements.txt" beforeDir="false" afterPath="$PROJECT_DIR$/requirements.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/etv_video_editor/core/audio/audio_manager.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/core/audio/audio_manager.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/etv_video_editor/core/output/output_handler.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/core/output/output_handler.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/etv_video_editor/core/subtitle/__init__.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/etv_video_editor/core/subtitle/mode/__init__.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/etv_video_editor/core/subtitle/mode/activehighlight.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/etv_video_editor/core/subtitle/mode/backgroundhighlight.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/etv_video_editor/core/subtitle/mode/base.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/etv_video_editor/core/subtitle/mode/multi.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/etv_video_editor/core/subtitle/mode/multihighlight.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/etv_video_editor/core/subtitle/mode/progressive.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/etv_video_editor/core/subtitle/mode/single.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/etv_video_editor/core/subtitle/processor.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/etv_video_editor/core/subtitle/theme/__init__.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/etv_video_editor/core/subtitle/theme/background.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/etv_video_editor/core/subtitle/theme/base.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/etv_video_editor/core/subtitle/theme/default.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/etv_video_editor/core/video_processor.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/core/video_processor.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/etv_video_editor/example_subtitle.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/example_subtitle.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />

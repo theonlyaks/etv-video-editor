@@ -1,5 +1,5 @@
 import cv2
-from moviepy.editor import VideoFileClip
+from moviepy import VideoFileClip
 import tempfile
 import os
 import time

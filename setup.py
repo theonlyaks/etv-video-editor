@@ -2,13 +2,13 @@ from setuptools import setup, find_packages
 
 setup(
     name="etv_video_editor",
-    version="0.2.9",
+    version="0.3.0",
     package_dir={"": "src"},  # Add this for src layout
     packages=find_packages(where="src"),  # Modified for src layout
     install_requires=[
         "opencv-python>=4.5.0",
         "numpy>=1.19.0",
-        "moviepy==1.0.3",
+        "moviepy==2.1.2",
         "ffmpeg-python",
         "pydub>=0.25.1",
         "pytest",
