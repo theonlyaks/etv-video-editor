@@ -8,35 +8,45 @@ class MoviePySubtitleProcessor:
     def __init__(self):
         self.cases = {}
         self._load_cases()
+        if not self.cases:
+            print(f"Current directory: {os.getcwd()}")
+            print(f"Module location: {__file__}")
+            print(f"Cases directory: {Path(__file__).parent / 'cases'}")
+            print(f"Directory contents: {list((Path(__file__).parent / 'cases').glob('*.py'))}")
 
     def _load_cases(self):
-        """Load all case modules directly from filesystem"""
+        """Load all case modules from the cases directory"""
         try:
-            cases_dir = Path(__file__).parent / "cases"
+            # Get absolute path to cases directory
+            module_dir = Path(__file__).resolve().parent
+            cases_dir = module_dir / "cases"
+            
+            print(f"Loading cases from: {cases_dir}")
+            
+            # Make sure cases directory exists in package
             if not cases_dir.exists():
-                raise ValueError(f"Cases directory not found: {cases_dir}")
-
+                cases_dir.mkdir(parents=True, exist_ok=True)
+                print(f"Created cases directory at: {cases_dir}")
+            
+            # Load each .py file in the cases directory
             for file in cases_dir.glob("*.py"):
                 if file.stem.startswith("_"):
                     continue
-                
+                    
                 try:
-                    # Load module directly from file path
-                    spec = importlib.util.spec_from_file_location(file.stem, file)
-                    if spec and spec.loader:
-                        module = importlib.util.module_from_spec(spec)
-                        spec.loader.exec_module(module)
+                    # Use the same approach as effects loading
+                    module_name = f"etv_video_editor.core.moviepy_subtitle.cases.{file.stem}"
+                    spec = importlib.util.find_spec(module_name)
+                    if spec:
+                        module = importlib.import_module(module_name)
                         if hasattr(module, "SubtitleCase"):
                             self.cases[file.stem] = module.SubtitleCase
+                            print(f"Loaded case: {file.stem}")
                 except Exception as e:
-                    logging.error(f"Failed to load case {file.stem}: {e}")
-            
-            if not self.cases:
-                raise ValueError("No subtitle cases were loaded!")
+                    print(f"Error loading {file.stem}: {str(e)}")
 
         except Exception as e:
-            logging.error(f"Error loading cases: {e}")
-            raise
+            print(f"Error in _load_cases: {str(e)}")
 
     def process(self, 
                 case_name: str,
