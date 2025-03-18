@@ -2,7 +2,7 @@ from setuptools import setup, find_packages
 
 setup(
     name="etv_video_editor",
-    version="0.3.3",
+    version="0.3.4",
     package_dir={"": "src"},  # Add this for src layout
     packages=find_packages(where="src"),  # Modified for src layout
     install_requires=[
