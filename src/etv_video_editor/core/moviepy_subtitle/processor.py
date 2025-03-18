@@ -1,7 +1,8 @@
 from typing import Dict, Any, Union, AnyStr, Optional
 from pathlib import Path
-import importlib
+import importlib.util
 import os
+import logging
 
 class MoviePySubtitleProcessor:
     def __init__(self):
@@ -9,14 +10,33 @@ class MoviePySubtitleProcessor:
         self._load_cases()
 
     def _load_cases(self):
-        """Dynamically load all case modules"""
-        cases_dir = Path(__file__).parent / "cases"
-        for file in cases_dir.glob("*.py"):
-            if file.stem.startswith("_"):
-                continue
-            module = importlib.import_module(f".cases.{file.stem}", package="etv_video_editor.core.moviepy_subtitle")
-            if hasattr(module, "SubtitleCase"):
-                self.cases[file.stem] = module.SubtitleCase
+        """Load all case modules directly from filesystem"""
+        try:
+            cases_dir = Path(__file__).parent / "cases"
+            if not cases_dir.exists():
+                raise ValueError(f"Cases directory not found: {cases_dir}")
+
+            for file in cases_dir.glob("*.py"):
+                if file.stem.startswith("_"):
+                    continue
+                
+                try:
+                    # Load module directly from file path
+                    spec = importlib.util.spec_from_file_location(file.stem, file)
+                    if spec and spec.loader:
+                        module = importlib.util.module_from_spec(spec)
+                        spec.loader.exec_module(module)
+                        if hasattr(module, "SubtitleCase"):
+                            self.cases[file.stem] = module.SubtitleCase
+                except Exception as e:
+                    logging.error(f"Failed to load case {file.stem}: {e}")
+            
+            if not self.cases:
+                raise ValueError("No subtitle cases were loaded!")
+
+        except Exception as e:
+            logging.error(f"Error loading cases: {e}")
+            raise
 
     def process(self, 
                 case_name: str,
