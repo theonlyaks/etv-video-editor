@@ -31,7 +31,7 @@ class MoviePySubtitleProcessor:
         Process video with subtitles based on the specified case
         """
         if case_name not in self.cases:
-            raise ValueError(f"Unknown case: {case_name}")
+            raise ValueError(f"Unknown case: {case_name} {self.cases}")
 
         # Set default theme options
         default_theme = {
