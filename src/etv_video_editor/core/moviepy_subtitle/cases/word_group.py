@@ -2,7 +2,7 @@ from .base_case import BaseSubtitleCase
 from moviepy import TextClip, CompositeVideoClip
 from pathlib import Path
 from typing import List, Dict
-from itertools import islice
+from ..validators import SubtitleValidator
 
 class SubtitleCase(BaseSubtitleCase):
     def scale_position(self, y_position: float) -> float:
@@ -19,7 +19,7 @@ class SubtitleCase(BaseSubtitleCase):
     def create_text_clip(self, words: List[Dict], start_time: float, end_time: float) -> TextClip:
         """Create a text clip for a group of words"""
         scaled_y = self.scale_position(self.theme_options['y_position'])
-        
+
         # Join words with space
         text = ' '.join(word['word'] for word in words)
         
@@ -42,16 +42,16 @@ class SubtitleCase(BaseSubtitleCase):
                 .with_end(end_time))
 
     def group_words(self, words: List[Dict], size: int):
-        """Group words into chunks of specified size"""
-        iterator = iter(words)
-        return list(iter(lambda: list(islice(iterator, size)), []))
+        """Group words into chunks of specified size with validation"""
+        # Use the unified validation function
+        return SubtitleValidator.validate(words, self.theme_options, size)
 
     def process(self, output_path: Path | str) -> Path:
         """Process the video and add subtitles in groups"""
         output_path = Path(output_path)
         text_clips: List[TextClip] = []
         
-        # Get word groups
+        # Get word groups with validation
         group_size = self.theme_options.get('group_size', 3)
         word_groups = self.group_words(self.transcription['words'], group_size)
         

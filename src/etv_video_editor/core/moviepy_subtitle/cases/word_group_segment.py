@@ -3,6 +3,7 @@ from moviepy import TextClip, CompositeVideoClip
 from pathlib import Path
 from typing import List, Dict, Tuple
 import re
+from ..validators import SubtitleValidator
 
 class SubtitleCase(BaseSubtitleCase):
     def scale_position(self, y_position: float) -> float:
@@ -53,6 +54,7 @@ class SubtitleCase(BaseSubtitleCase):
         scaled_y = self.scale_position(self.theme_options['y_position'])
         text = ' '.join(word['word'] for word in words)
 
+        # Create the text clip with proper positioning
         text_clip = TextClip(
             text=text,
             color=self.theme_options['color'],
@@ -64,11 +66,13 @@ class SubtitleCase(BaseSubtitleCase):
             stroke_color=self.theme_options['stroke_color'],
             stroke_width=self.theme_options['stroke_width']
         )
-
+        
+        # Ensure text is positioned consistently with word_group.py
+        # The key is to use with_position last after setting duration and timing
         return (text_clip
-                .with_position(('center', scaled_y))
                 .with_start(start_time)
-                .with_end(end_time))
+                .with_end(end_time)
+                .with_position(('center', scaled_y)))
 
     def process_segment(self, segment: Dict) -> List[TextClip]:
         """Process a single segment into groups of word clips"""
@@ -82,6 +86,14 @@ class SubtitleCase(BaseSubtitleCase):
             segment['end'],
             group_size
         )
+        
+        # Apply validations
+        if self.theme_options.get('is_capitalise', False):
+            word_timings = SubtitleValidator.capitalize_words(word_timings)
+
+        # Apply minimum word duration validation
+        min_duration = self.theme_options.get('min_word_duration', 0.05)
+        word_timings = SubtitleValidator.validate_word_duration(word_timings, min_duration)
         
         clips = []
         # Process words in groups

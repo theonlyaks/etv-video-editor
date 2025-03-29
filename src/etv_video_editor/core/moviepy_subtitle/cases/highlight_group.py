@@ -1,9 +1,25 @@
-from .word_group import SubtitleCase as WordGroupCase
+from .base_case import BaseSubtitleCase  # Change to extend BaseSubtitleCase directly
 from moviepy import TextClip, CompositeVideoClip
 from pathlib import Path
 from typing import List, Dict, Tuple
+from ..validators import SubtitleValidator
 
-class SubtitleCase(WordGroupCase):
+class SubtitleCase(BaseSubtitleCase):  # Change to extend BaseSubtitleCase directly
+    def scale_position(self, y_position: float) -> float:
+        """Scale position based on frontend/backend resolution difference"""
+        if self.theme_options.get('frontend_height') and self.video:
+            frontend_height = self.theme_options['frontend_height']
+            height_scale = self.video.h / frontend_height
+            scaled_y = y_position * height_scale
+            adjustment = self.video.h * 0.05
+            adjusted_y = scaled_y - adjustment
+            return min(max(0, adjusted_y), self.video.h)
+        return min(max(0, y_position), self.video.h) if self.video else y_position
+    
+    def group_words(self, words: List[Dict], size: int):
+        """Group words into chunks of specified size with validation"""
+        return SubtitleValidator.validate(words, self.theme_options, size)
+
     def measure_text(self, word: str) -> Tuple[int, int]:
         """Measure text dimensions without creating a clip"""
         temp = TextClip(
@@ -34,29 +50,34 @@ class SubtitleCase(WordGroupCase):
         current_x = start_x
         max_height = int(self.video.h * 0.1)  # 10% of video height
         
-        # Create and position clips
+        # Create and position clips with consistent approach
         for word, width in measurements:
-            # Create single clip that changes color at word's time
-            text_clip = TextClip(
+            # Follow word_group.py positioning pattern: position first, then timing
+            
+            # Base clip (non-highlighted)
+            base_clip = TextClip(
                 text=word['word'], 
-                color='white',  # Hardcoded to white instead of using theme_options
+                color='white',
                 font=str(self.font_path) if self.font_path else None,
                 font_size=self.theme_options['font_size'],
                 stroke_color=self.theme_options['stroke_color'],
                 stroke_width=self.theme_options['stroke_width'],
                 method='caption',
-                size=(width + 20, max_height),  # Add padding
+                size=(width + 20, int(self.video.h * 0.2)),  # Match word_group.py height
                 text_align='center'
             )
             
-            # Base clip (non-highlighted)
-            base = (text_clip
-                   .with_position((current_x, scaled_y))
-                   .with_duration(end_time - start_time)
-                   .with_start(start_time))
+            # Position first, then timing
+            base = (base_clip
+                   .with_position(('center', scaled_y))   # Center alignment first
+                   .with_start(start_time)                # Start time second
+                   .with_end(end_time))                   # End time third
             
-            # Highlighted version
-            highlight = TextClip(
+            # Adjust horizontal position
+            base = base.with_position((current_x, scaled_y))
+            
+            # Highlighted version - same approach
+            highlight_clip = TextClip(
                 text=word['word'],
                 color=self.theme_options.get('highlight_color', '#ffff00'),
                 font=str(self.font_path) if self.font_path else None,
@@ -64,14 +85,18 @@ class SubtitleCase(WordGroupCase):
                 stroke_color=self.theme_options['stroke_color'],
                 stroke_width=self.theme_options['stroke_width'],
                 method='caption',
-                size=(width + 20, max_height),
+                size=(width + 20, int(self.video.h * 0.2)),  # Match word_group.py height
                 text_align='center'
-            ).with_position((current_x, scaled_y))
+            )
             
-            # Add highlight during word's time
-            highlight = (highlight
-                       .with_duration(word['end'] - word['start'])
-                       .with_start(word['start']))
+            # Position first, then timing
+            highlight = (highlight_clip
+                        .with_position(('center', scaled_y))
+                        .with_start(word['start'])
+                        .with_end(word['end']))
+            
+            # Adjust horizontal position
+            highlight = highlight.with_position((current_x, scaled_y))
             
             clips.extend([base, highlight])
             current_x += width + 10
@@ -82,9 +107,13 @@ class SubtitleCase(WordGroupCase):
         output_path = Path(output_path)
         text_clips: List[TextClip] = []
         
-        # Get word groups
+        # Apply validation and get word groups directly using the validator
         group_size = self.theme_options.get('group_size', 3)
-        word_groups = self.group_words(self.transcription['words'], group_size)
+        word_groups = SubtitleValidator.validate(
+            self.transcription['words'],
+            self.theme_options,
+            group_size
+        )
         
         # Create clips for each word group
         for group in word_groups:

@@ -365,7 +365,7 @@ def test():
 
     processor = MoviePySubtitleProcessor()
     output = processor.process(
-        case_name="highlight_group",
+        case_name="group_with_background",
         video_path=video_path,
         font_path=font_path,
         temp_dir=temp_dir,
@@ -424,11 +424,11 @@ def test():
                     ],
                     "language": "english",
                     "words": [
-                        {"end": 0.6800000071525574, "start": 0, "word": "Hit"},
+                         {"end": 0.6800000071525574, "start": 0, "word": "Hit"},
                         {"end": 0.8399999737739563, "start": 0.6800000071525574, "word": "how's"},
                         {"end": 1.0199999809265137, "start": 0.8399999737739563, "word": "it"},
                         {"end": 1.0199999809265137, "start": 1.0199999809265137, "word": "GoinG"},
-                        {"end": 1.399999976158142, "start": 1.2799999713897705, "word": "I'm"},
+                         {"end": 1.399999976158142, "start": 1.2799999713897705, "word": "I'm"},
                         {"end": 1.6399999856948853, "start": 1.399999976158142, "word": "Rohan"},
                         {"end": 2, "start": 1.6399999856948853, "word": "and"},
                         {"end": 2.319999933242798, "start": 2, "word": "today"},
@@ -491,19 +491,23 @@ def test():
         #
         # },
         theme_options={
-            'font_size': 40,  # Coming from fontSize
+            'font_size': 24,  # Coming from fontSize
             'color': '#9896ff',  # Coming from color
             'frontend_height': 652.3958740234375,  # Coming from frontend_height
             'y_position': 88.19793701171875,  # Coming from y_position
             'stroke_color': '#00aeff',
             'stroke_width': 1,
             'highlight_color': '#ffff00',  # You might want to add this to theme_customization
-            'group_size': 3,  # You might want to add this to theme_customization,
+            'group_size': 8,  # You might want to add this to theme_customization,
             'bg_color': '#000000',  # Will be converted to (0, 0, 0)
             'bg_opacity': 0.2,
             'corner_radius': 10,
             'active_scale': 1.3,  # Scale active words to 130%
             'inactive_opacity': 0.3,  # Control how faded inactive words appear
+            'is_capitalise':True,
+            'group_padding': 0.5,  # Add 80ms padding between groups to prevent overlap
+            'group_break_character_count': 100,  # Break groups if they exceed 20 characters
+            'min_word_duration': 0.05,  # Minimum duration for a word to be visible (100ms)
         },
         output_path="output.mp4"
     )

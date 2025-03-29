@@ -3,6 +3,7 @@ from moviepy import TextClip, CompositeVideoClip
 from pathlib import Path
 from typing import List, Dict, Tuple
 from itertools import islice
+from ..validators import SubtitleValidator
 
 class SubtitleCase(BaseSubtitleCase):
     def scale_position(self, y_position: float) -> float:
@@ -17,9 +18,9 @@ class SubtitleCase(BaseSubtitleCase):
         return min(max(0, y_position), self.video.h) if self.video else y_position
 
     def group_words(self, words: List[Dict], size: int):
-        """Group words into chunks of specified size"""
-        iterator = iter(words)
-        return list(iter(lambda: list(islice(iterator, size)), []))
+        """Group words into chunks of specified size with validation"""
+        # Use the unified validation function
+        return SubtitleValidator.validate(words, self.theme_options, size)
 
     def measure_text(self, word: str) -> Tuple[int, int]:
         """Measure text dimensions"""
@@ -37,7 +38,8 @@ class SubtitleCase(BaseSubtitleCase):
         """Create a text clip with proper sizing and opacity"""
         opacity = 1.0 if is_active else self.theme_options.get('inactive_opacity', 0.3)
         
-        return TextClip(
+        # Use same size settings as word_group.py for consistency
+        text_clip = TextClip(
             text=word['word'],
             color=self.theme_options['color'],
             font=str(self.font_path) if self.font_path else None,
@@ -45,9 +47,11 @@ class SubtitleCase(BaseSubtitleCase):
             stroke_color=self.theme_options['stroke_color'],
             stroke_width=self.theme_options['stroke_width'],
             method='caption',
-            size=(width + 20, height),  # Add padding
+            size=(width + 20, int(self.video.h * 0.2)),  # Match word_group.py height
             text_align='center'
-        ).with_opacity(opacity)
+        )
+        
+        return text_clip.with_opacity(opacity)
 
     def create_group_clips(self, words: List[Dict], group_start: float, group_end: float) -> List[TextClip]:
         """Create clips for a group with progressive fade"""
@@ -70,17 +74,27 @@ class SubtitleCase(BaseSubtitleCase):
         
         # Second pass: create clips with proper timing and positioning
         for word, width in measurements:
-            # Create base semi-transparent clip
-            faded = (self.create_word_clip(word, width, max_height, False)
-                    .with_position((current_x, scaled_y))
-                    .with_duration(word['start'] - group_start)
-                    .with_start(group_start))
+            # Follow word_group.py positioning pattern: position first, then timing
+            faded_clip = self.create_word_clip(word, width, max_height, False)
+            visible_clip = self.create_word_clip(word, width, max_height, True)
             
-            # Create fully visible clip
-            visible = (self.create_word_clip(word, width, max_height, True)
-                     .with_position((current_x, scaled_y))
-                     .with_duration(group_end - word['start'])
-                     .with_start(word['start']))
+            # Position first, then set timing - exactly like word_group.py
+            faded = (faded_clip
+                    .with_position(('center', scaled_y))  # Center alignment first
+                    .with_start(group_start)              # Start time second
+                    .with_end(word['start']))             # End time third
+            
+            # Set horizontal position without changing vertical
+            faded = faded.with_position((current_x, scaled_y))
+            
+            # Same approach for visible clip
+            visible = (visible_clip
+                     .with_position(('center', scaled_y))  # Center alignment first
+                     .with_start(word['start'])            # Start time second
+                     .with_end(group_end))                 # End time third
+            
+            # Set horizontal position without changing vertical
+            visible = visible.with_position((current_x, scaled_y))
             
             clips.extend([faded, visible])
             current_x += width + 10
@@ -92,7 +106,7 @@ class SubtitleCase(BaseSubtitleCase):
         output_path = Path(output_path)
         text_clips: List[TextClip] = []
         
-        # Get word groups
+        # Get word groups with validation
         group_size = self.theme_options.get('group_size', 3)
         word_groups = self.group_words(self.transcription['words'], group_size)
         
