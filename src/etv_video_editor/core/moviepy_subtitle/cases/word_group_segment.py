@@ -27,6 +27,13 @@ class SubtitleCase(BaseSubtitleCase):
         total_words = len(words)
         total_duration = segment_end - segment_start
         
+        # Essential check to prevent division by zero
+        if total_words == 0:
+            return []
+        
+        if total_duration <= 0:
+            total_duration = 0.1  # Set a minimum duration to avoid division by zero
+        
         # Calculate time per word to ensure even distribution
         time_per_word = total_duration / total_words
         
@@ -77,15 +84,28 @@ class SubtitleCase(BaseSubtitleCase):
     def process_segment(self, segment: Dict) -> List[TextClip]:
         """Process a single segment into groups of word clips"""
         group_size = self.theme_options.get('group_size', 3)
+        
+        # Basic validation for empty text
+        if not segment.get('text', '').strip():
+            return []
+            
         words = self.split_into_words(segment['text'])
+        
+        # Skip if no words
+        if not words:
+            return []
         
         # Create word timings with even distribution
         word_timings = self.create_word_timings(
             words,
-            segment['start'],
-            segment['end'],
+            segment.get('start', 0),
+            segment.get('end', 0),
             group_size
         )
+        
+        # Skip if no word timings were created
+        if not word_timings:
+            return []
         
         # Apply validations
         if self.theme_options.get('is_capitalise', False):
