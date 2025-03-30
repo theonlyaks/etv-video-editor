@@ -365,7 +365,7 @@ def test():
 
     processor = MoviePySubtitleProcessor()
     output = processor.process(
-        case_name="group_with_background",
+        case_name="word_group_segment",
         video_path=video_path,
         font_path=font_path,
         temp_dir=temp_dir,
@@ -491,7 +491,7 @@ def test():
         #
         # },
         theme_options={
-            'font_size': 24,  # Coming from fontSize
+            'font_size': 40,  # Coming from fontSize
             'color': '#9896ff',  # Coming from color
             'frontend_height': 652.3958740234375,  # Coming from frontend_height
             'y_position': 88.19793701171875,  # Coming from y_position

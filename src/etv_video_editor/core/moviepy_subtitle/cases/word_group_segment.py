@@ -61,7 +61,7 @@ class SubtitleCase(BaseSubtitleCase):
             font=str(self.font_path) if self.font_path else None,
             method='caption',
             text_align='center',
-            size=(self.video.w, int(self.video.h * 0.2)),
+            size=(int(self.video.w * 0.7) , int(self.video.h * 0.2)),
             font_size=self.theme_options['font_size'],
             stroke_color=self.theme_options['stroke_color'],
             stroke_width=self.theme_options['stroke_width']
