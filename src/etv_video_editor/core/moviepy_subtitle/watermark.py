@@ -43,7 +43,7 @@ def create_watermark(
         font=str(font_path) if font_path else None,
         stroke_color="black",
         stroke_width=1
-    ).with_position((25, 20))  # Position in top left with padding
+    ).with_position((30, 30))  # Position in top left with padding
     
     # Set duration to match video length and add opacity
     watermark = (watermark
