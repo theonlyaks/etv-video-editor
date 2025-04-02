@@ -28,7 +28,7 @@ def create_watermark(
     assets_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "assets")
     font_path = os.path.join(assets_dir, "poppins-regular.ttf")
     # Scale watermark font size based on video resolution
-    base_font_size = 20
+    base_font_size = 16
     scaled_font_size = base_font_size
     
     # Scale font based on video resolution if frontend_height is provided
@@ -39,17 +39,17 @@ def create_watermark(
     
     # Create watermark text with scaled font size
     watermark = TextClip(
-        text="EasytoVideo",
+        text="E a s y t o V i d e o",
         color="white",
         font_size=scaled_font_size,
         font=str(font_path) if font_path else None,
         stroke_color="black",
-        stroke_width=0
-    ).with_position((40, 80))  # Position in top left with padding
+        stroke_width=1
+    ).with_position((25, 20))  # Position in top left with padding
     
     # Set duration to match video length and add opacity
     watermark = (watermark
                 .with_duration(video.duration)
-                .with_opacity(0.5))
+                .with_opacity(0.1))
     
     return watermark
