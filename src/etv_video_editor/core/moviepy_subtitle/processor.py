@@ -80,6 +80,7 @@ class MoviePySubtitleProcessor:
         video_path = Path(kwargs.pop('video_path'))
         output_path = Path(kwargs.pop('output_path'))
         font_path = kwargs.pop('font_path', None)
+        watermark_font_path = kwargs.pop('watermark_font_path', None)
         temp_dir = kwargs.pop('temp_dir', None)
         transcription = kwargs.pop('transcription', {})
 
@@ -89,6 +90,7 @@ class MoviePySubtitleProcessor:
             transcription=transcription,
             theme_options=theme_options,
             font_path=font_path,
+            watermark_font_path=watermark_font_path,
             temp_dir=temp_dir,
             **kwargs  # Pass any remaining kwargs
         )

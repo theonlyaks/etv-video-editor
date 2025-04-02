@@ -10,6 +10,7 @@ class BaseSubtitleCase(ABC):
                  transcription: Dict[str, Any],  # Changed from str to Dict
                  theme_options: Dict[str, Any],
                  font_path: Optional[Union[Path, str, os.PathLike[AnyStr]]] = None,
+                 watermark_font_path: Optional[Union[Path, str, os.PathLike[AnyStr]]] = None,
                  temp_dir: Optional[Union[Path, str, os.PathLike[AnyStr]]] = None,
                  **kwargs):
         # Normalize path handling for any input type
@@ -21,6 +22,8 @@ class BaseSubtitleCase(ABC):
         self.theme_options = theme_options
         self.kwargs = kwargs
         self.video = VideoFileClip(str(self.video_path))
+        self.watermark_font_path = Path(os.path.normpath(watermark_font_path)) if watermark_font_path else None
+
 
     @abstractmethod
     def process(self, output_path: Path | str) -> Path:

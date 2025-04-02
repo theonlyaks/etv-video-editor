@@ -145,7 +145,7 @@ class SubtitleCase(BaseSubtitleCase):
             text_clips.extend(segment_clips)
         
         # Add watermark if enabled
-        watermark = create_watermark(self.video, self.theme_options, self.font_path)
+        watermark = create_watermark(self.video, self.theme_options, self.watermark_font_path)
         if watermark:
             text_clips.append(watermark)
         

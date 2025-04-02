@@ -25,8 +25,6 @@ def create_watermark(
 
     # Add debug print to verify theme_options is correctly passed
     print(f"Creating watermark with is_watermark={theme_options.get('is_watermark')}")
-    assets_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "assets")
-    font_path = os.path.join(assets_dir, "poppins-regular.ttf")
     # Scale watermark font size based on video resolution
     base_font_size = 16
     scaled_font_size = base_font_size

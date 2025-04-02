@@ -125,7 +125,7 @@ class SubtitleCase(BaseSubtitleCase):  # Change to extend BaseSubtitleCase direc
             text_clips.extend(group_clips)
         
         # Add watermark if enabled
-        watermark = create_watermark(self.video, self.theme_options, self.font_path)
+        watermark = create_watermark(self.video, self.theme_options, self.watermark_font_path)
         if watermark:
             text_clips.append(watermark)
             print("Watermark added to text_clips in highlight_group.py")

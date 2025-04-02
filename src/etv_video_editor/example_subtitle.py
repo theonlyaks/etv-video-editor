@@ -361,6 +361,7 @@ def test():
     output_path = "output_styled.mp4"
     temp_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "temp")
     font_path = os.path.join(assets_dir, "d.ttf")
+    watermark_font_path = os.path.join(assets_dir, "dw.ttf")
 
 
     processor = MoviePySubtitleProcessor()
@@ -368,6 +369,7 @@ def test():
         case_name="word_group_segment",
         video_path=video_path,
         font_path=font_path,
+        watermark_font_path=watermark_font_path,
         temp_dir=temp_dir,
         transcription={
                     "text": "Hi, how's it going? I'm Rohan and today we're going to get a look at my workout. First, I begin with three quick sets of... And now I'm going to superset that with two sets of... And then finally, as a finisher, just a quick round of...",
