@@ -6,7 +6,15 @@
   <component name="ChangeListManager">
     <list default="true" id="9c39c5ea-93f0-46cf-b3a7-cdf6bcadd838" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/etv_video_editor/core/moviepy_subtitle/cases/group_progressive_active.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/core/moviepy_subtitle/cases/group_progressive_active.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/etv_video_editor/core/moviepy_subtitle/cases/group_progressive_fade.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/core/moviepy_subtitle/cases/group_progressive_fade.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/etv_video_editor/core/moviepy_subtitle/cases/group_with_background.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/core/moviepy_subtitle/cases/group_with_background.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/etv_video_editor/core/moviepy_subtitle/cases/highlight_group.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/core/moviepy_subtitle/cases/highlight_group.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/etv_video_editor/core/moviepy_subtitle/cases/one_word.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/core/moviepy_subtitle/cases/one_word.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/etv_video_editor/core/moviepy_subtitle/cases/word_group.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/core/moviepy_subtitle/cases/word_group.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/etv_video_editor/core/moviepy_subtitle/cases/word_group_segment.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/core/moviepy_subtitle/cases/word_group_segment.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/etv_video_editor/core/moviepy_subtitle/processor.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/core/moviepy_subtitle/processor.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/etv_video_editor/example_subtitle.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/etv_video_editor/example_subtitle.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -37,22 +45,24 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;developer&quot;,
-    &quot;last_opened_file_path&quot;: &quot;C:/Users/dream/PycharmProjects/etv-video-editor/assets&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.pluginManager&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "git-widget-placeholder": "developer",
+    "last_opened_file_path": "C:/Users/dream/PycharmProjects/etv-video-editor/src/etv_video_editor/core/moviepy_subtitle/cases",
+    "settings.editor.selected.configurable": "preferences.pluginManager"
   }
-}</component>
+}]]></component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
+      <recent name="C:\Users\dream\PycharmProjects\etv-video-editor\src\etv_video_editor\core\moviepy_subtitle\cases" />
       <recent name="C:\Users\dream\PycharmProjects\etv-video-editor\assets" />
       <recent name="C:\Users\dream\PycharmProjects\etv-video-editor\etv_video_editor" />
       <recent name="C:\Users\dream\PycharmProjects\etv-video-editor\src" />
       <recent name="C:\Users\dream\PycharmProjects\etv-video-editor\src\core" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
+      <recent name="C:\Users\dream\PycharmProjects\etv-video-editor\src\etv_video_editor\core\moviepy_subtitle" />
       <recent name="C:\Users\dream\PycharmProjects\etv-video-editor\assets" />
       <recent name="C:\Users\dream\PycharmProjects\etv-video-editor\src\etv-video-editor" />
     </key>

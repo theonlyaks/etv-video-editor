@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import List, Dict, Tuple
 from itertools import islice
 from ..validators import SubtitleValidator
+from ..watermark import create_watermark
 
 class SubtitleCase(BaseSubtitleCase):
     def scale_position(self, y_position: float) -> float:
@@ -117,6 +118,11 @@ class SubtitleCase(BaseSubtitleCase):
             
             group_clips = self.create_group_clips(group, group_start, group_end)
             text_clips.extend(group_clips)
+        
+        # Add watermark if enabled
+        watermark = create_watermark(self.video, self.theme_options, self.font_path)
+        if watermark:
+            text_clips.append(watermark)
         
         # Create final video
         final_video = CompositeVideoClip([self.video] + text_clips)

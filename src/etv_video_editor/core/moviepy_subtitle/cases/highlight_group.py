@@ -3,6 +3,7 @@ from moviepy import TextClip, CompositeVideoClip
 from pathlib import Path
 from typing import List, Dict, Tuple
 from ..validators import SubtitleValidator
+from ..watermark import create_watermark
 
 class SubtitleCase(BaseSubtitleCase):  # Change to extend BaseSubtitleCase directly
     def scale_position(self, y_position: float) -> float:
@@ -122,6 +123,14 @@ class SubtitleCase(BaseSubtitleCase):  # Change to extend BaseSubtitleCase direc
             
             group_clips = self.create_group_clips(group, start_time, end_time)
             text_clips.extend(group_clips)
+        
+        # Add watermark if enabled
+        watermark = create_watermark(self.video, self.theme_options, self.font_path)
+        if watermark:
+            text_clips.append(watermark)
+            print("Watermark added to text_clips in highlight_group.py")
+        else:
+            print("No watermark was returned in highlight_group.py")
         
         # Combine video with all text clips
         final_video = CompositeVideoClip([self.video] + text_clips)

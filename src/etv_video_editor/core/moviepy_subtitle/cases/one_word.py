@@ -2,6 +2,7 @@ from .base_case import BaseSubtitleCase
 from moviepy import TextClip, CompositeVideoClip
 from pathlib import Path
 from typing import List
+from ..watermark import create_watermark
 
 class SubtitleCase(BaseSubtitleCase):
     def scale_position(self, y_position: float) -> float:
@@ -47,6 +48,11 @@ class SubtitleCase(BaseSubtitleCase):
         for word in self.transcription['words']:
             text_clip = self.create_text_clip(word)
             text_clips.append(text_clip)
+        
+        # Add watermark if enabled
+        watermark = create_watermark(self.video, self.theme_options, self.font_path)
+        if watermark:
+            text_clips.append(watermark)
         
         # Combine video with text clips
         final_video = CompositeVideoClip([self.video] + text_clips)

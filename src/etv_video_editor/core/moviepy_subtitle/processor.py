@@ -60,6 +60,7 @@ class MoviePySubtitleProcessor:
             'inactive_opacity': 0.3,  # Add opacity control for inactive words
             'active_scale': 1.2,  # Scale factor for active word font size
             'is_capitalise': False,  # Default to not capitalizing words
+            'is_watermark': False,  # Default to not showing watermark
         }
 
         # Extract theme options and merge with defaults

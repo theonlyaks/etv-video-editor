@@ -356,7 +356,7 @@ def test():
     """Example with custom theme styling"""
     # Define paths
     assets_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "assets")
-    video_path = os.path.join(assets_dir, "q.mp4")
+    video_path = os.path.join(assets_dir, "sd1.mp4")
     transcript_path = os.path.join(assets_dir, "example.json")
     output_path = "output_styled.mp4"
     temp_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "temp")
@@ -507,7 +507,8 @@ def test():
             'is_capitalise':True,
             'group_padding': 0.5,  # Add 80ms padding between groups to prevent overlap
             'group_break_character_count': 100,  # Break groups if they exceed 20 characters
-            'min_word_duration': 0.05,  # Minimum duration for a word to be visible (100ms)
+            'min_word_duration': 0.05,  # Minimum duration for a word to be visible (100ms),
+            'is_watermark':True
         },
         output_path="output.mp4"
     )
