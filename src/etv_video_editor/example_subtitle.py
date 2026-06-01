@@ -361,7 +361,7 @@ def test():
     output_path = "output_styled.mp4"
     temp_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "temp")
     font_path = os.path.join(assets_dir, "d.ttf")
-    watermark_font_path = os.path.join(assets_dir, "dw.ttf")
+    watermark_font_path = os.path.join(assets_dir, "d.ttf")
 
 
     processor = MoviePySubtitleProcessor()
